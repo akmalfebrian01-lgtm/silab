@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Alat;
+use App\Models\Guru;
+use App\Models\PeminjamanAlat;
+use App\Models\Siswa;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+class PeminjamanAlatController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $query = PeminjamanAlat::with(['alat', 'siswa', 'guru', 'approver'])->latest();
+
+        // Filter by status if requested
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Auto update overdue status if tgl_kembali_rencana is past and still dipinjam
+        PeminjamanAlat::where('status', 'dipinjam')
+            ->whereDate('tgl_kembali_rencana', '<', Carbon::today())
+            ->update(['status' => 'terlambat']);
+
+        $peminjamans = $query->get();
+
+        // Statistics
+        $stats = [
+            'total' => PeminjamanAlat::count(),
+            'menunggu' => PeminjamanAlat::where('status', 'menunggu')->count(),
+            'dipinjam' => PeminjamanAlat::whereIn('status', ['dipinjam', 'terlambat'])->count(),
+            'dikembalikan' => PeminjamanAlat::where('status', 'dikembalikan')->count(),
+        ];
+
+        return view('peminjaman.index', compact('peminjamans', 'stats'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $alats = Alat::where('kondisi', 'Bagus')->where('jumlah', '>', 0)->get();
+        $siswas = Siswa::orderBy('nama')->get();
+        $gurus = Guru::orderBy('nama')->get();
+
+        return view('peminjaman.create', compact('alats', 'siswas', 'gurus'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'alat_id' => 'required|exists:alats,id',
+            'peminjam_type' => 'required|in:siswa,guru,umum',
+            'siswa_id' => 'nullable|required_if:peminjam_type,siswa|exists:siswas,id',
+            'guru_id' => 'nullable|required_if:peminjam_type,guru|exists:guru,id',
+            'nama_peminjam_luar' => 'nullable|required_if:peminjam_type,umum|string|max:255',
+            'jumlah_pinjam' => 'required|integer|min:1',
+            'tgl_pinjam' => 'required|date',
+            'tgl_kembali_rencana' => 'required|date|after_or_equal:tgl_pinjam',
+            'keperluan' => 'required|string|max:500',
+        ]);
+
+        $alat = Alat::findOrFail($request->alat_id);
+
+        if ($alat->stok_tersedia < $request->jumlah_pinjam) {
+            return back()->withInput()->with('error', "Stok alat '{$alat->nama_alat}' tidak mencukupi. Tersedia: {$alat->stok_tersedia}");
+        }
+
+        // Generate kode transaksi
+        $datePrefix = Carbon::now()->format('Ymd');
+        $random = strtoupper(substr(uniqid(), -4));
+        $kodePeminjaman = 'PJ-' . $datePrefix . '-' . $random;
+
+        PeminjamanAlat::create([
+            'kode_peminjaman' => $kodePeminjaman,
+            'alat_id' => $request->alat_id,
+            'peminjam_type' => $request->peminjam_type,
+            'siswa_id' => $request->peminjam_type === 'siswa' ? $request->siswa_id : null,
+            'guru_id' => $request->peminjam_type === 'guru' ? $request->guru_id : null,
+            'nama_peminjam_luar' => $request->peminjam_type === 'umum' ? $request->nama_peminjam_luar : null,
+            'user_id' => Auth::id(),
+            'jumlah_pinjam' => $request->jumlah_pinjam,
+            'tgl_pinjam' => $request->tgl_pinjam,
+            'tgl_kembali_rencana' => $request->tgl_kembali_rencana,
+            'status' => 'dipinjam', // Created directly by Admin/Laboran is marked dipinjam
+            'kondisi_pinjam' => 'Bagus',
+            'keperluan' => $request->keperluan,
+            'catatan_admin' => $request->catatan_admin,
+        ]);
+
+        return redirect()->route('peminjaman.index')->with('success', 'Peminjaman alat berhasil dicatat.');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        $peminjaman = PeminjamanAlat::with(['alat', 'siswa', 'guru', 'approver'])->findOrFail($id);
+        return view('peminjaman.show', compact('peminjaman'));
+    }
+
+    /**
+     * Approve borrowing request.
+     */
+    public function approve(Request $request, $id)
+    {
+        $peminjaman = PeminjamanAlat::with('alat')->findOrFail($id);
+
+        if ($peminjaman->alat->stok_tersedia < $peminjaman->jumlah_pinjam) {
+            return back()->with('error', 'Stok alat tidak mencukupi untuk menyetujui peminjaman ini.');
+        }
+
+        $peminjaman->update([
+            'status' => 'dipinjam',
+            'user_id' => Auth::id(),
+            'catatan_admin' => $request->catatan_admin ?? $peminjaman->catatan_admin,
+        ]);
+
+        return back()->with('success', 'Permohonan peminjaman berhasil disetujui & alat diserahkan.');
+    }
+
+    /**
+     * Reject borrowing request.
+     */
+    public function reject(Request $request, $id)
+    {
+        $request->validate([
+            'catatan_admin' => 'required|string|max:500',
+        ]);
+
+        $peminjaman = PeminjamanAlat::findOrFail($id);
+        $peminjaman->update([
+            'status' => 'ditolak',
+            'user_id' => Auth::id(),
+            'catatan_admin' => $request->catatan_admin,
+        ]);
+
+        return back()->with('success', 'Permohonan peminjaman telah ditolak.');
+    }
+
+    /**
+     * Return process for borrowed equipment.
+     */
+    public function kembalikan(Request $request, $id)
+    {
+        $request->validate([
+            'kondisi_kembali' => 'required|in:Bagus,Rusak,Hilang',
+            'denda' => 'nullable|numeric|min:0',
+            'catatan_admin' => 'nullable|string|max:500',
+        ]);
+
+        $peminjaman = PeminjamanAlat::with('alat')->findOrFail($id);
+
+        DB::transaction(function () use ($peminjaman, $request) {
+            $peminjaman->update([
+                'status' => 'dikembalikan',
+                'tgl_kembali_aktual' => Carbon::now(),
+                'kondisi_kembali' => $request->kondisi_kembali,
+                'denda' => $request->denda ?? 0,
+                'catatan_admin' => $request->catatan_admin,
+                'user_id' => Auth::id(),
+            ]);
+
+            // If item returned damaged or lost, we can adjust total count or note it
+            if ($request->kondisi_kembali === 'Rusak' || $request->kondisi_kembali === 'Hilang') {
+                $alat = $peminjaman->alat;
+                if ($alat && $alat->jumlah >= $peminjaman->jumlah_pinjam) {
+                    $alat->decrement('jumlah', $peminjaman->jumlah_pinjam);
+                }
+            }
+        });
+
+        return back()->with('success', 'Pengembalian alat berhasil diproses.');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($id)
+    {
+        $peminjaman = PeminjamanAlat::findOrFail($id);
+        $peminjaman->delete();
+
+        return redirect()->route('peminjaman.index')->with('success', 'Data peminjaman berhasil dihapus.');
+    }
+}
