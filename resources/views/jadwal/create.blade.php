@@ -19,13 +19,28 @@
     <div class="card-body p-4">
         <form action="{{ route(auth('guru')->check() ? 'guru.jadwal.store' : 'jadwal.store') }}" method="POST">
             @csrf
-            <div class="mb-3">
-                <label class="form-label fw-bold text-secondary">Judul Praktikum <span class="text-danger">*</span></label>
-                <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-heading text-primary"></i></span>
-                    <input type="text" name="judul" class="form-control border-start-0 bg-light @error('judul') is-invalid @enderror" value="{{ old('judul') }}" required placeholder="Masukkan judul praktikum">
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label class="form-label fw-bold text-secondary">Judul Praktikum <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fas fa-heading text-primary"></i></span>
+                        <input type="text" name="judul" class="form-control border-start-0 bg-light @error('judul') is-invalid @enderror" value="{{ old('judul') }}" required placeholder="Masukkan judul praktikum">
+                    </div>
+                    @error('judul') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                 </div>
-                @error('judul') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                <div class="col-md-5 mb-3">
+                    <label class="form-label fw-bold text-secondary">Laboratorium yang Dipakai <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fas fa-flask text-primary"></i></span>
+                        <select name="lokasi" class="form-select border-start-0 bg-light @error('lokasi') is-invalid @enderror" required>
+                            <option value="" disabled {{ old('lokasi') ? '' : 'selected' }}>-- Pilih Laboratorium --</option>
+                            @foreach($labOptions as $value => $label)
+                                <option value="{{ $value }}" {{ old('lokasi') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('lokasi') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                </div>
             </div>
 
             <div class="row">

@@ -7,6 +7,12 @@ use Illuminate\Http\Request;
 
 class JadwalPraktikumController extends Controller
 {
+    public const LAB_OPTIONS = [
+        'Laboratorium Fisika' => 'Lab Fisika',
+        'Laboratorium Kimia' => 'Lab Kimia',
+        'Laboratorium Biologi' => 'Lab Biologi',
+    ];
+
     public function index()
     {
         $jadwals = JadwalPraktikum::latest()->get();
@@ -15,22 +21,29 @@ class JadwalPraktikumController extends Controller
 
     public function create()
     {
-        return view('jadwal.create');
+        $labOptions = self::LAB_OPTIONS;
+        return view('jadwal.create', compact('labOptions'));
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'judul' => 'required|string|max:255',
+            'lokasi' => 'required|in:' . implode(',', array_keys(self::LAB_OPTIONS)),
             'tanggal' => 'required|date',
             'waktu_mulai' => 'required',
             'waktu_selesai' => 'required',
             'deskripsi' => 'nullable|string',
         ]);
 
-        JadwalPraktikum::create($request->all());
+        if (auth('guru')->check()) {
+            $validated['guru_id'] = auth('guru')->id();
+        }
 
-        return redirect()->route('jadwal.index')->with('success', 'Jadwal Praktikum berhasil ditambahkan.');
+        JadwalPraktikum::create($validated);
+
+        $redirectRoute = auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index';
+        return redirect()->route($redirectRoute)->with('success', 'Jadwal Praktikum berhasil ditambahkan.');
     }
 
     public function show(string $id)
@@ -40,27 +53,31 @@ class JadwalPraktikumController extends Controller
 
     public function edit(JadwalPraktikum $jadwal)
     {
-        return view('jadwal.edit', compact('jadwal'));
+        $labOptions = self::LAB_OPTIONS;
+        return view('jadwal.edit', compact('jadwal', 'labOptions'));
     }
 
     public function update(Request $request, JadwalPraktikum $jadwal)
     {
-        $request->validate([
+        $validated = $request->validate([
             'judul' => 'required|string|max:255',
+            'lokasi' => 'required|in:' . implode(',', array_keys(self::LAB_OPTIONS)),
             'tanggal' => 'required|date',
             'waktu_mulai' => 'required',
             'waktu_selesai' => 'required',
             'deskripsi' => 'nullable|string',
         ]);
 
-        $jadwal->update($request->all());
+        $jadwal->update($validated);
 
-        return redirect()->route('jadwal.index')->with('success', 'Jadwal Praktikum berhasil diperbarui.');
+        $redirectRoute = auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index';
+        return redirect()->route($redirectRoute)->with('success', 'Jadwal Praktikum berhasil diperbarui.');
     }
 
     public function destroy(JadwalPraktikum $jadwal)
     {
         $jadwal->delete();
-        return redirect()->route('jadwal.index')->with('success', 'Jadwal Praktikum berhasil dihapus.');
+        $redirectRoute = auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index';
+        return redirect()->route($redirectRoute)->with('success', 'Jadwal Praktikum berhasil dihapus.');
     }
 }

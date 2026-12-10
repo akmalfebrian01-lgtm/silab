@@ -42,6 +42,7 @@
                     <tr>
                         <th class="rounded-start">No</th>
                         <th>Judul Praktikum</th>
+                        <th>Laboratorium</th>
                         <th>Tanggal</th>
                         <th>Waktu</th>
                         <th>Deskripsi</th>
@@ -53,6 +54,7 @@
                     <tr>
                         <td>{{ $loop->iteration }}</td>
                         <td class="fw-medium">{{ $jadwal->judul }}</td>
+                        <td>{!! $jadwal->lokasi_badge !!}</td>
                         <td>{{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('l, d F Y') }}</td>
                         <td>{{ \Carbon\Carbon::parse($jadwal->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($jadwal->waktu_selesai)->format('H:i') }}</td>
                         <td>{{ Str::limit($jadwal->deskripsi, 50) }}</td>
@@ -71,7 +73,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-4 text-muted">
+                        <td colspan="7" class="text-center py-4 text-muted">
                             <i class="fas fa-inbox fa-3x mb-3 text-light"></i>
                             <p class="mb-0">Belum ada data jadwal praktikum.</p>
                         </td>

@@ -104,6 +104,9 @@
                         <div>
                             <h6 class="mb-1 fw-bold text-dark">{{ $jadwal->judul }}</h6>
                             <small class="text-muted"><i class="far fa-calendar-alt me-1"></i> {{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('d F Y') }} &bull; <i class="far fa-clock me-1"></i> {{ \Carbon\Carbon::parse($jadwal->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($jadwal->waktu_selesai)->format('H:i') }}</small>
+                            @if($jadwal->lokasi)
+                                <div class="mt-1">{!! $jadwal->lokasi_badge !!}</div>
+                            @endif
                             @if($jadwal->deskripsi)
                                 <div class="text-secondary small mt-1">{{ Str::limit($jadwal->deskripsi, 60) }}</div>
                             @endif

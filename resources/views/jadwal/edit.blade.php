@@ -20,13 +20,28 @@
         <form action="{{ route(auth('guru')->check() ? 'guru.jadwal.update' : 'jadwal.update', $jadwal->id) }}" method="POST">
             @csrf
             @method('PUT')
-            <div class="mb-3">
-                <label class="form-label fw-bold text-secondary">Judul Praktikum <span class="text-danger">*</span></label>
-                <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-heading text-primary"></i></span>
-                    <input type="text" name="judul" class="form-control border-start-0 bg-light @error('judul') is-invalid @enderror" value="{{ old('judul', $jadwal->judul) }}" required>
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label class="form-label fw-bold text-secondary">Judul Praktikum <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fas fa-heading text-primary"></i></span>
+                        <input type="text" name="judul" class="form-control border-start-0 bg-light @error('judul') is-invalid @enderror" value="{{ old('judul', $jadwal->judul) }}" required>
+                    </div>
+                    @error('judul') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                 </div>
-                @error('judul') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                <div class="col-md-5 mb-3">
+                    <label class="form-label fw-bold text-secondary">Laboratorium yang Dipakai <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fas fa-flask text-primary"></i></span>
+                        <select name="lokasi" class="form-select border-start-0 bg-light @error('lokasi') is-invalid @enderror" required>
+                            <option value="" disabled {{ old('lokasi', $jadwal->lokasi) ? '' : 'selected' }}>-- Pilih Laboratorium --</option>
+                            @foreach($labOptions as $value => $label)
+                                <option value="{{ $value }}" {{ old('lokasi', $jadwal->lokasi) === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('lokasi') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                </div>
             </div>
 
             <div class="row">
@@ -34,7 +49,7 @@
                     <label class="form-label fw-bold text-secondary">Tanggal <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="fas fa-calendar-alt text-primary"></i></span>
-                        <input type="date" name="tanggal" class="form-control border-start-0 bg-light @error('tanggal') is-invalid @enderror" value="{{ old('tanggal', $jadwal->tanggal) }}" required>
+                        <input type="date" name="tanggal" class="form-control border-start-0 bg-light @error('tanggal') is-invalid @enderror" value="{{ old('tanggal', $jadwal->tanggal ? \Carbon\Carbon::parse($jadwal->tanggal)->format('Y-m-d') : '') }}" required>
                     </div>
                     @error('tanggal') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                 </div>

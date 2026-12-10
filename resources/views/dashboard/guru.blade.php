@@ -203,6 +203,9 @@
                         <div>
                             <strong class="text-dark d-block">{{ $jadwal->judul }}</strong>
                             <small class="text-muted"><i class="far fa-clock me-1"></i> {{ \Carbon\Carbon::parse($jadwal->tanggal)->format('d M Y') }} ({{ \Carbon\Carbon::parse($jadwal->waktu_mulai)->format('H:i') }})</small>
+                            @if($jadwal->lokasi)
+                                <div class="mt-1">{!! $jadwal->lokasi_badge !!}</div>
+                            @endif
                         </div>
                         <span class="badge bg-light text-primary border rounded-pill">{{ $jadwal->kelas->nama_kelas ?? 'Kelas' }}</span>
                     </li>

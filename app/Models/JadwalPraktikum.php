@@ -39,4 +39,16 @@ class JadwalPraktikum extends Model
     {
         return $this->hasMany(PresensiPraktikum::class, 'jadwal_praktikum_id');
     }
+
+    public function getLokasiBadgeAttribute()
+    {
+        return match($this->lokasi) {
+            'Laboratorium Fisika' => '<span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1"><i class="fas fa-atom me-1"></i> Lab Fisika</span>',
+            'Laboratorium Kimia' => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-1"><i class="fas fa-vial me-1"></i> Lab Kimia</span>',
+            'Laboratorium Biologi' => '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1"><i class="fas fa-dna me-1"></i> Lab Biologi</span>',
+            default => $this->lokasi
+                ? '<span class="badge bg-info-subtle text-info rounded-pill px-2 py-1"><i class="fas fa-flask me-1"></i> ' . e($this->lokasi) . '</span>'
+                : '<span class="text-muted small">-</span>',
+        };
+    }
 }

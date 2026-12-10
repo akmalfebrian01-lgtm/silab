@@ -173,11 +173,9 @@ class RekapPemakaianLabController extends Controller
             ->toArray();
 
         $defaultLabs = [
-            'Laboratorium Komputer',
-            'Laboratorium Kimia',
             'Laboratorium Biologi',
             'Laboratorium Fisika',
-            'Laboratorium Multimedia',
+            'Laboratorium Kimia',
         ];
         $allLokasi = array_unique(array_merge($defaultLabs, $availableLokasi));
         sort($allLokasi);
