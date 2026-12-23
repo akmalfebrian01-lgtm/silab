@@ -24,13 +24,16 @@
         <!-- Sidebar -->
         @include('partials.sidebar')
 
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
         <!-- Page Content -->
         <div id="content">
             <!-- Topbar -->
             @include('partials.topbar')
 
             <!-- Main Content Area -->
-            <div class="container-fluid p-4">
+            <div class="container-fluid p-3 p-md-4">
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         {{ session('success') }}
@@ -73,9 +76,27 @@
 
     <script>
         $(document).ready(function() {
-            // Sidebar toggle
+            // Sidebar toggle (Desktop push / Mobile overlay drawer)
+            function closeMobileSidebar() {
+                $('#sidebar').removeClass('toggled');
+                $('#sidebarOverlay').removeClass('show');
+            }
+
             $('#sidebarCollapse').on('click', function() {
                 $('#sidebar').toggleClass('toggled');
+                if (window.innerWidth <= 768) {
+                    $('#sidebarOverlay').toggleClass('show', $('#sidebar').hasClass('toggled'));
+                }
+            });
+
+            $('#sidebarOverlay, #sidebarClose').on('click', function() {
+                closeMobileSidebar();
+            });
+
+            $(window).on('resize', function() {
+                if (window.innerWidth > 768) {
+                    $('#sidebarOverlay').removeClass('show');
+                }
             });
             
             // Suppress DataTables alert popups

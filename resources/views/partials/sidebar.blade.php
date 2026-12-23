@@ -21,8 +21,11 @@
     $displayName = $currentUser ? ($currentUser->nama ?? $currentUser->name ?? 'User') : 'User';
 @endphp
 <nav id="sidebar">
-    <div class="sidebar-header">
+    <div class="sidebar-header d-flex justify-content-between justify-content-md-center align-items-center">
         <h4 class="text-white mb-0" style="font-weight: 700; letter-spacing: 1px;">SILAB</h4>
+        <button type="button" id="sidebarClose" class="btn btn-sm text-white d-md-none p-1 border-0" aria-label="Tutup Menu">
+            <i class="fas fa-times fs-5"></i>
+        </button>
     </div>
     
     <!-- User Profile Section -->

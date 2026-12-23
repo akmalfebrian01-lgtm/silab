@@ -239,15 +239,92 @@ table.dataTable thead th {
     color: #fff;
 }
 
-/* Responsive */
+/* Sidebar Mobile Overlay (hidden on desktop) */
+.sidebar-overlay {
+    display: none;
+}
+
+/* Responsive (Mobile <= 768px - Desktop > 768px unchanged) */
 @media (max-width: 768px) {
     #sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 1050;
         margin-left: -250px;
     }
     #sidebar.toggled {
         margin-left: 0;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+    }
+    .sidebar-overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 1040;
+    }
+    #content {
+        width: 100%;
+        min-width: 0;
+    }
+    .topbar {
+        padding: 10px 14px;
     }
     .topbar .system-title {
-        display: none;
+        font-size: 14px;
+        max-width: 56vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #content .container-fluid .d-flex.justify-content-between {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    #content .container-fluid .btn-sm.rounded-pill {
+        white-space: nowrap;
+    }
+    #content .container-fluid h2 {
+        font-size: 1.25rem;
+    }
+    .stat-card {
+        padding: 16px;
+    }
+    .stat-card .stat-value {
+        font-size: 26px;
+    }
+    .stat-card .stat-label {
+        font-size: 13px;
+    }
+    .stat-card .stat-icon {
+        font-size: 32px;
+    }
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+    div.dataTables_wrapper div.dataTables_length,
+    div.dataTables_wrapper div.dataTables_filter {
+        text-align: left !important;
+        margin-bottom: 8px;
+    }
+    div.dataTables_wrapper div.dataTables_filter label,
+    div.dataTables_wrapper div.dataTables_length label {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    div.dataTables_wrapper div.dataTables_filter input {
+        flex: 1;
+        margin-left: 0 !important;
+    }
+    div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+        justify-content: center !important;
+        flex-wrap: wrap;
+        margin-top: 8px;
     }
 }

@@ -14,7 +14,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 40px 0;
+            padding: 40px 16px;
         }
         .login-card {
             border: none;
@@ -37,6 +37,17 @@
         .login-body {
             padding: 40px 30px;
             background-color: #fff;
+        }
+        @media (max-width: 576px) {
+            body {
+                padding: 20px 14px;
+            }
+            .login-header {
+                padding: 24px 16px;
+            }
+            .login-body {
+                padding: 24px 18px;
+            }
         }
         .btn-primary {
             background-color: #4e73df;

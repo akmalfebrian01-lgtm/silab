@@ -10,10 +10,11 @@
     <style>
         body {
             background-color: #f8f9fc;
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 16px;
         }
         .login-card {
             border: none;
@@ -36,6 +37,14 @@
         .login-body {
             padding: 40px 30px;
             background-color: #fff;
+        }
+        @media (max-width: 576px) {
+            .login-header {
+                padding: 24px 16px;
+            }
+            .login-body {
+                padding: 24px 20px;
+            }
         }
         .btn-primary {
             background-color: #4e73df;
