@@ -22,20 +22,63 @@
     
     <div class="d-flex align-items-center gap-3">
         @if(Auth::guard('web')->check())
-        <!-- Admin Reservasi Notification Bell -->
+        @php $totalNotif = ($pendingReservasiCount ?? 0) + ($pendingGuruCount ?? 0) + ($pendingPeminjamanCount ?? 0); @endphp
+        <!-- Admin Notification Bell: akun guru, peminjaman alat & booking lab -->
         <div class="dropdown">
-            <button type="button" id="adminNotifBell" class="btn btn-light position-relative rounded-circle border shadow-sm d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;" data-bs-toggle="dropdown" aria-expanded="false" title="Notifikasi Booking Lab">
+            <button type="button" id="adminNotifBell" class="btn btn-light position-relative rounded-circle border shadow-sm d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;" data-bs-toggle="dropdown" aria-expanded="false" title="Notifikasi">
                 <i class="fas fa-bell text-secondary"></i>
-                <span id="adminNotifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {{ ($pendingReservasiCount ?? 0) > 0 ? '' : 'd-none' }}" style="font-size: 10px;">
-                    {{ $pendingReservasiCount ?? 0 }}
+                <span id="adminNotifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {{ $totalNotif > 0 ? '' : 'd-none' }}" style="font-size: 10px;">
+                    {{ $totalNotif }}
                 </span>
             </button>
             <div class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-0" style="width: 330px; max-width: 90vw; border-radius: 12px; overflow: hidden;">
                 <div class="px-3 py-2 bg-primary bg-opacity-10 border-bottom d-flex justify-content-between align-items-center">
-                    <span class="fw-bold small text-dark"><i class="fas fa-calendar-check text-primary me-1"></i> Notifikasi Booking Lab</span>
-                    <span id="adminNotifHeaderCount" class="badge bg-danger rounded-pill">{{ $pendingReservasiCount ?? 0 }} Baru</span>
+                    <span class="fw-bold small text-dark"><i class="fas fa-bell text-primary me-1"></i> Notifikasi</span>
+                    <span id="adminNotifHeaderCount" class="badge bg-danger rounded-pill">{{ $totalNotif }} Baru</span>
                 </div>
-                <div id="adminNotifList" style="max-height: 290px; overflow-y: auto;">
+                <div style="max-height: 380px; overflow-y: auto;">
+                <div id="adminNotifGuru" class="{{ ($pendingGuruCount ?? 0) > 0 ? '' : 'd-none' }}">
+                    <div class="px-3 py-1 bg-light border-bottom fw-bold text-secondary" style="font-size: 11px;">AKUN GURU MENUNGGU (<span id="adminNotifGuruCount">{{ $pendingGuruCount ?? 0 }}</span>)</div>
+                    <div id="adminNotifGuruList">
+                        @foreach($pendingGurus ?? [] as $guruBaru)
+                            <a href="{{ route('guru.index') }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <span class="fw-semibold small text-dark">{{ $guruBaru->nama }}</span>
+                                    <small class="text-muted" style="font-size: 10px;">{{ $guruBaru->created_at ? $guruBaru->created_at->diffForHumans() : '' }}</small>
+                                </div>
+                                <div class="text-muted mt-1" style="font-size: 11px;"><i class="fas fa-id-card me-1"></i>NIP {{ $guruBaru->no_induk }} &bull; {{ $guruBaru->status }}</div>
+                            </a>
+                        @endforeach
+                    </div>
+                    <div class="p-2 text-center border-bottom">
+                        <a href="{{ route('guru.index') }}" class="small fw-semibold text-primary text-decoration-none">Kelola Data Guru &rarr;</a>
+                    </div>
+                </div>
+                <div id="adminNotifPinjam" class="{{ ($pendingPeminjamanCount ?? 0) > 0 ? '' : 'd-none' }}">
+                    <div class="px-3 py-1 bg-light border-bottom fw-bold text-secondary" style="font-size: 11px;">PEMINJAMAN ALAT (<span id="adminNotifPinjamCount">{{ $pendingPeminjamanCount ?? 0 }}</span>)</div>
+                    <div id="adminNotifPinjamList">
+                        @foreach($pendingPeminjamans ?? [] as $pinjam)
+                            <a href="{{ route('peminjaman.index', ['status' => 'menunggu']) }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <span class="fw-semibold small text-dark">{{ $pinjam->nama_peminjam }}</span>
+                                    <small class="text-muted" style="font-size: 10px;">{{ $pinjam->created_at ? $pinjam->created_at->diffForHumans() : '' }}</small>
+                                </div>
+                                <div class="small text-secondary mt-1">{{ $pinjam->alat->nama_alat ?? '-' }} &bull; {{ $pinjam->jumlah_pinjam }} unit</div>
+                                <div class="text-muted mt-1" style="font-size: 11px;"><i class="far fa-calendar-alt me-1"></i>{{ $pinjam->tgl_pinjam->translatedFormat('d M Y') }} - {{ $pinjam->tgl_kembali_rencana->translatedFormat('d M Y') }}</div>
+                                @if($pinjam->stokCukup())
+                                    <div class="text-success fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-check-circle me-1"></i>Stok cukup ({{ $pinjam->alat->stok_tersedia }})</div>
+                                @else
+                                    <div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Stok kurang ({{ $pinjam->alat->stok_tersedia ?? 0 }})</div>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
+                    <div class="p-2 text-center border-bottom">
+                        <a href="{{ route('peminjaman.index', ['status' => 'menunggu']) }}" class="small fw-semibold text-primary text-decoration-none">Kelola Peminjaman Alat &rarr;</a>
+                    </div>
+                </div>
+                <div class="px-3 py-1 bg-light border-bottom fw-bold text-secondary" style="font-size: 11px;">BOOKING LAB (<span id="adminNotifBookingCount">{{ $pendingReservasiCount ?? 0 }}</span>)</div>
+                <div id="adminNotifList">
                     @forelse($pendingReservasis ?? [] as $rsv)
                         <a href="{{ route('reservasi.index') }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
                             <div class="d-flex justify-content-between align-items-start gap-2">
@@ -48,12 +91,18 @@
                             <div class="text-muted mt-1" style="font-size: 11px;">
                                 <i class="far fa-calendar-alt me-1"></i>{{ $rsv->tanggal->translatedFormat('d M Y') }} &bull; {{ \Carbon\Carbon::parse($rsv->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($rsv->waktu_selesai)->format('H:i') }}
                             </div>
+                            @if($rsv->bentrokJadwal())
+                                <div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Bentrok dengan jadwal lain</div>
+                            @else
+                                <div class="text-success fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-check-circle me-1"></i>Jadwal kosong</div>
+                            @endif
                         </a>
                     @empty
                         <div class="p-3 text-center text-muted small">
                             <i class="fas fa-check-circle text-success me-1"></i> Tidak ada pengajuan booking lab baru.
                         </div>
                     @endforelse
+                </div>
                 </div>
                 <div class="p-2 text-center bg-light">
                     <a href="{{ route('reservasi.index') }}" class="small fw-semibold text-primary text-decoration-none">

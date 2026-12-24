@@ -15,6 +15,37 @@ class JadwalPraktikum extends Model
         'tanggal' => 'date',
     ];
 
+    /**
+     * Jaga booking asal (reservasi_labs) tetap sinkron dengan jadwalnya.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (JadwalPraktikum $jadwal) {
+            if ($jadwal->wasChanged(['judul', 'lokasi', 'tanggal', 'waktu_mulai', 'waktu_selesai'])) {
+                $jadwal->reservasiLabs()->update([
+                    'judul' => $jadwal->judul,
+                    'lokasi' => $jadwal->lokasi,
+                    'tanggal' => $jadwal->tanggal->format('Y-m-d'),
+                    'waktu_mulai' => $jadwal->waktu_mulai,
+                    'waktu_selesai' => $jadwal->waktu_selesai,
+                ]);
+            }
+        });
+
+        // Harus sebelum delete: setelahnya foreign key di reservasi_labs sudah menjadi null
+        static::deleting(function (JadwalPraktikum $jadwal) {
+            $jadwal->reservasiLabs()->update([
+                'status' => 'dibatalkan',
+                'catatan_admin' => 'Booking dibatalkan karena jadwal praktikumnya telah dihapus.',
+            ]);
+        });
+    }
+
+    public function reservasiLabs()
+    {
+        return $this->hasMany(ReservasiLab::class, 'jadwal_praktikum_id');
+    }
+
     public function guru()
     {
         return $this->belongsTo(Guru::class, 'guru_id');

@@ -33,6 +33,7 @@
                         <th>Username</th>
                         <th>Telepon</th>
                         <th>Status</th>
+                        <th>Akun</th>
                         <th>Gender</th>
                         <th width="15%" class="text-center">Action</th>
                     </tr>
@@ -64,6 +65,13 @@
                             @endif
                         </td>
                         <td>
+                            @if($guru->menungguPersetujuan())
+                                <span class="badge bg-warning text-dark px-2 py-1"><i class="fas fa-clock me-1"></i> Menunggu</span>
+                            @else
+                                <span class="badge bg-success px-2 py-1"><i class="fas fa-check-circle me-1"></i> Disetujui</span>
+                            @endif
+                        </td>
+                        <td>
                             @if($guru->gender == 'Laki-laki')
                                 <i class="fas fa-mars text-primary me-1"></i>
                             @else
@@ -72,6 +80,14 @@
                             {{ $guru->gender }}
                         </td>
                         <td class="text-center">
+                            @if($guru->menungguPersetujuan())
+                                <form action="{{ route('guru.approve', $guru->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Setujui akun guru ini agar bisa login?')">
+                                    @csrf
+                                    <button type="submit" class="btn btn-success btn-sm rounded shadow-sm" title="Setujui Akun">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </form>
+                            @endif
                             <a href="{{ route('guru.edit', $guru->id) }}" class="btn btn-warning btn-sm text-white rounded shadow-sm" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>

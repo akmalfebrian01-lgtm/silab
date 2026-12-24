@@ -125,6 +125,13 @@
             }
         });
 
+        // Escape teks dari pengguna sebelum dimasukkan ke innerHTML
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[c]);
+        }
+
         // Function for Delete Confirmation
         function confirmDelete(id) {
             Swal.fire({
@@ -143,23 +150,64 @@
             })
         }
         @if(Auth::guard('web')->check())
-        // Live Polling Notifikasi Reservasi Lab untuk Admin (setiap 15 detik)
+        // Live Polling Notifikasi Akun Guru, Peminjaman Alat & Reservasi Lab untuk Admin (setiap 15 detik)
         function refreshAdminReservasiNotif() {
             fetch('{{ route('admin.notifikasi.reservasi') }}', { headers: { 'Accept': 'application/json' } })
                 .then(res => res.ok ? res.json() : null)
                 .then(data => {
                     if (!data) return;
-                    const badge = document.getElementById('adminNotifBadge');
+                    const total = data.count + data.guru_count + data.pinjam_count;
                     const hdrBadge = document.getElementById('adminNotifHeaderCount');
-                    const sideBadge = document.getElementById('sidebarReservasiBadge');
+                    const guruSection = document.getElementById('adminNotifGuru');
+                    const guruList = document.getElementById('adminNotifGuruList');
+                    const pinjamSection = document.getElementById('adminNotifPinjam');
+                    const pinjamList = document.getElementById('adminNotifPinjamList');
                     const list = document.getElementById('adminNotifList');
 
-                    [badge, sideBadge].forEach(el => {
+                    Object.entries({
+                        adminNotifBadge: total,
+                        sidebarReservasiBadge: data.count,
+                        sidebarJadwalBadge: data.count,
+                        sidebarGuruBadge: data.guru_count,
+                        sidebarPinjamBadge: data.pinjam_count,
+                    }).forEach(([id, jumlah]) => {
+                        const el = document.getElementById(id);
                         if (!el) return;
-                        el.textContent = data.count;
-                        el.classList.toggle('d-none', data.count <= 0);
+                        el.textContent = jumlah;
+                        el.classList.toggle('d-none', jumlah <= 0);
                     });
-                    if (hdrBadge) hdrBadge.textContent = data.count + ' Baru';
+                    if (hdrBadge) hdrBadge.textContent = total + ' Baru';
+
+                    if (guruSection && guruList) {
+                        guruSection.classList.toggle('d-none', data.guru_count <= 0);
+                        document.getElementById('adminNotifGuruCount').textContent = data.guru_count;
+                        document.getElementById('adminNotifBookingCount').textContent = data.count;
+                        guruList.innerHTML = data.guru_items.map(guru => `
+                            <a href="{{ route('guru.index') }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <span class="fw-semibold small text-dark">${escapeHtml(guru.nama)}</span>
+                                    <small class="text-muted" style="font-size: 10px;">${escapeHtml(guru.time_ago)}</small>
+                                </div>
+                                <div class="text-muted mt-1" style="font-size: 11px;"><i class="fas fa-id-card me-1"></i>NIP ${escapeHtml(guru.no_induk)} &bull; ${escapeHtml(guru.status)}</div>
+                            </a>
+                        `).join('');
+                    }
+
+                    if (pinjamSection && pinjamList) {
+                        pinjamSection.classList.toggle('d-none', data.pinjam_count <= 0);
+                        document.getElementById('adminNotifPinjamCount').textContent = data.pinjam_count;
+                        pinjamList.innerHTML = data.pinjam_items.map(pinjam => `
+                            <a href="{{ route('peminjaman.index', ['status' => 'menunggu']) }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <span class="fw-semibold small text-dark">${escapeHtml(pinjam.nama)}</span>
+                                    <small class="text-muted" style="font-size: 10px;">${escapeHtml(pinjam.time_ago)}</small>
+                                </div>
+                                <div class="small text-secondary mt-1">${escapeHtml(pinjam.alat)} &bull; ${escapeHtml(pinjam.jumlah)} unit</div>
+                                <div class="text-muted mt-1" style="font-size: 11px;"><i class="far fa-calendar-alt me-1"></i>${escapeHtml(pinjam.tanggal)}</div>
+                                <div class="${pinjam.stok_cukup ? 'text-success' : 'text-danger'} fw-semibold mt-1" style="font-size: 11px;"><i class="fas ${pinjam.stok_cukup ? 'fa-check-circle' : 'fa-exclamation-triangle'} me-1"></i>${pinjam.stok_cukup ? 'Stok cukup' : 'Stok kurang'} (${escapeHtml(pinjam.stok)})</div>
+                            </a>
+                        `).join('');
+                    }
 
                     if (list) {
                         if (!data.items || data.items.length === 0) {
@@ -168,15 +216,18 @@
                             list.innerHTML = data.items.map(item => `
                                 <a href="{{ route('reservasi.index') }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
                                     <div class="d-flex justify-content-between align-items-start gap-2">
-                                        <span class="fw-semibold small text-dark">${item.pemohon}</span>
-                                        <small class="text-muted" style="font-size: 10px;">${item.time_ago}</small>
+                                        <span class="fw-semibold small text-dark">${escapeHtml(item.pemohon)}</span>
+                                        <small class="text-muted" style="font-size: 10px;">${escapeHtml(item.time_ago)}</small>
                                     </div>
                                     <div class="small text-secondary mt-1">
-                                        Booking <span class="badge bg-info-subtle text-info">${item.lokasi}</span> — ${item.judul}
+                                        Booking <span class="badge bg-info-subtle text-info">${escapeHtml(item.lokasi)}</span> — ${escapeHtml(item.judul)}
                                     </div>
                                     <div class="text-muted mt-1" style="font-size: 11px;">
-                                        <i class="far fa-calendar-alt me-1"></i>${item.tanggal} &bull; ${item.jam}
+                                        <i class="far fa-calendar-alt me-1"></i>${escapeHtml(item.tanggal)} &bull; ${escapeHtml(item.jam)}
                                     </div>
+                                    ${item.has_conflict
+                                        ? '<div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Bentrok dengan jadwal lain</div>'
+                                        : '<div class="text-success fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-check-circle me-1"></i>Jadwal kosong</div>'}
                                 </a>
                             `).join('');
                         }

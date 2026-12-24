@@ -2,13 +2,14 @@
 @section('title', 'Jadwal Praktikum')
 
 @section('content')
+@php $bolehKelola = request()->routeIs('jadwal.*'); @endphp
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="mb-0 text-dark fw-bold">
-        <i class="fas fa-calendar-alt text-primary me-2"></i> KELOLA JADWAL PRAKTIKUM
+        <i class="fas fa-calendar-alt text-primary me-2"></i> {{ $bolehKelola ? 'KELOLA JADWAL PRAKTIKUM' : 'JADWAL PRAKTIKUM' }}
     </h2>
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb bg-transparent p-0 m-0">
-            <li class="breadcrumb-item"><a href="{{ route(auth('guru')->check() ? 'guru.dashboard' : 'dashboard') }}" class="text-decoration-none fw-medium text-primary"><i class="fas fa-home"></i> HOME</a></li>
+            <li class="breadcrumb-item"><a href="{{ route($bolehKelola ? 'dashboard' : 'guru.dashboard') }}" class="text-decoration-none fw-medium text-primary"><i class="fas fa-home"></i> HOME</a></li>
             <li class="breadcrumb-item active fw-medium" aria-current="page">JADWAL</li>
         </ol>
     </nav>
@@ -23,9 +24,11 @@
                 <i class="fas fa-file-excel"></i> Rekap Pemakaian Lab
             </a>
             @endif
-            <a href="{{ route(auth('guru')->check() ? 'guru.jadwal.create' : 'jadwal.create') }}" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+            @if($bolehKelola)
+            <a href="{{ route('jadwal.create') }}" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
                 <i class="fas fa-plus me-1"></i> Tambah Jadwal
             </a>
+            @endif
         </div>
     </div>
     <div class="card-body">
@@ -46,7 +49,9 @@
                         <th>Tanggal</th>
                         <th>Waktu</th>
                         <th>Deskripsi</th>
+                        @if($bolehKelola)
                         <th class="rounded-end text-center">Aksi</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -58,11 +63,12 @@
                         <td>{{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('l, d F Y') }}</td>
                         <td>{{ \Carbon\Carbon::parse($jadwal->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($jadwal->waktu_selesai)->format('H:i') }}</td>
                         <td>{{ Str::limit($jadwal->deskripsi, 50) }}</td>
+                        @if($bolehKelola)
                         <td class="text-center">
-                            <a href="{{ route(auth('guru')->check() ? 'guru.jadwal.edit' : 'jadwal.edit', $jadwal->id) }}" class="btn btn-warning btn-sm rounded-pill shadow-sm px-3 text-white">
+                            <a href="{{ route('jadwal.edit', $jadwal->id) }}" class="btn btn-warning btn-sm rounded-pill shadow-sm px-3 text-white">
                                 <i class="fas fa-edit me-1"></i> Edit
                             </a>
-                            <form action="{{ route(auth('guru')->check() ? 'guru.jadwal.destroy' : 'jadwal.destroy', $jadwal->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus jadwal ini?')">
+                            <form action="{{ route('jadwal.destroy', $jadwal->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus jadwal ini?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm rounded-pill shadow-sm px-3">
@@ -70,10 +76,11 @@
                                 </button>
                             </form>
                         </td>
+                        @endif
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="text-center py-4 text-muted">
+                        <td colspan="{{ $bolehKelola ? 7 : 6 }}" class="text-center py-4 text-muted">
                             <i class="fas fa-inbox fa-3x mb-3 text-light"></i>
                             <p class="mb-0">Belum ada data jadwal praktikum.</p>
                         </td>

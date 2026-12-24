@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Guru;
 use App\Models\JadwalPraktikum;
+use App\Models\PeminjamanAlat;
 use App\Models\ReservasiLab;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -18,7 +20,7 @@ class ReservasiLabController extends Controller
     public function adminIndex(Request $request)
     {
         $query = ReservasiLab::with(['guru', 'siswa', 'approver', 'jadwalPraktikum'])
-            ->orderByRaw("FIELD(status, 'menunggu', 'disetujui', 'ditolak')")
+            ->orderByRaw("FIELD(status, 'menunggu', 'disetujui', 'ditolak', 'dibatalkan')")
             ->latest();
 
         if ($request->filled('status')) {
@@ -45,6 +47,7 @@ class ReservasiLabController extends Controller
             'menunggu' => ReservasiLab::where('status', 'menunggu')->count(),
             'disetujui' => ReservasiLab::where('status', 'disetujui')->count(),
             'ditolak' => ReservasiLab::where('status', 'ditolak')->count(),
+            'dibatalkan' => ReservasiLab::where('status', 'dibatalkan')->count(),
         ];
 
         return view('reservasi.admin_index', compact('reservasis', 'stats'));
@@ -64,16 +67,6 @@ class ReservasiLabController extends Controller
         $totalPending = ReservasiLab::where('status', 'menunggu')->count();
 
         $items = $pending->map(function ($item) {
-            $conflict = ReservasiLab::findScheduleConflict(
-                $item->lokasi,
-                $item->tanggal->format('Y-m-d'),
-                $item->waktu_mulai,
-                $item->waktu_selesai,
-                null,
-                $item->id,
-                false
-            );
-
             return [
                 'id' => $item->id,
                 'kode' => $item->kode_reservasi,
@@ -84,7 +77,7 @@ class ReservasiLabController extends Controller
                 'tanggal' => $item->tanggal->translatedFormat('d M Y'),
                 'jam' => Carbon::parse($item->waktu_mulai)->format('H:i') . ' - ' . Carbon::parse($item->waktu_selesai)->format('H:i'),
                 'time_ago' => $item->created_at ? $item->created_at->diffForHumans() : '',
-                'has_conflict' => (bool) $conflict,
+                'has_conflict' => (bool) $item->bentrokJadwal(),
                 'approve_url' => route('reservasi.approve', $item->id),
                 'reject_url' => route('reservasi.reject', $item->id),
             ];
@@ -93,6 +86,28 @@ class ReservasiLabController extends Controller
         return response()->json([
             'count' => $totalPending,
             'items' => $items,
+            'pinjam_count' => PeminjamanAlat::where('status', 'menunggu')->count(),
+            'pinjam_items' => PeminjamanAlat::with(['alat', 'siswa', 'guru'])
+                ->where('status', 'menunggu')
+                ->latest()
+                ->take(5)
+                ->get()
+                ->map(fn($pinjam) => [
+                    'nama' => $pinjam->nama_peminjam,
+                    'alat' => $pinjam->alat->nama_alat ?? '-',
+                    'jumlah' => $pinjam->jumlah_pinjam,
+                    'tanggal' => $pinjam->tgl_pinjam->translatedFormat('d M Y') . ' - ' . $pinjam->tgl_kembali_rencana->translatedFormat('d M Y'),
+                    'stok' => $pinjam->alat->stok_tersedia ?? 0,
+                    'stok_cukup' => $pinjam->stokCukup(),
+                    'time_ago' => $pinjam->created_at ? $pinjam->created_at->diffForHumans() : '',
+                ]),
+            'guru_count' => Guru::where('status_akun', 'menunggu')->count(),
+            'guru_items' => Guru::where('status_akun', 'menunggu')->latest()->take(5)->get()->map(fn($guru) => [
+                'nama' => $guru->nama,
+                'no_induk' => $guru->no_induk,
+                'status' => $guru->status,
+                'time_ago' => $guru->created_at ? $guru->created_at->diffForHumans() : '',
+            ]),
         ]);
     }
 
@@ -232,6 +247,15 @@ class ReservasiLabController extends Controller
             'tanggal.after_or_equal' => 'Tanggal booking minimal hari ini.',
             'waktu_selesai.after' => 'Waktu selesai harus lebih besar dari waktu mulai.',
         ]);
+
+        // Tanggal hari ini lolos validasi di atas, jadi jamnya dicek terpisah
+        if (Carbon::parse($validated['tanggal'])->setTimeFromTimeString($validated['waktu_mulai'])->lte(now())) {
+            $msg = 'Waktu mulai sudah lewat. Silakan pilih jam setelah ' . now()->format('H:i') . ' WIB.';
+            return back()
+                ->withErrors(['waktu_mulai' => $msg])
+                ->with('error', $msg)
+                ->withInput();
+        }
 
         // Prevent booking an already occupied hour on the same lab & date
         $conflict = ReservasiLab::findScheduleConflict(

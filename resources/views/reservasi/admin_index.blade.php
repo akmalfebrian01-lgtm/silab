@@ -19,28 +19,34 @@
 
 <!-- Summary Cards -->
 <div class="row g-3 mb-4">
-    <div class="col-md-3 col-6">
+    <div class="col-md col-6">
         <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 12px;">
             <span class="text-muted small fw-semibold">TOTAL PENGAJUAN</span>
             <h3 class="fw-bold text-primary mb-0 mt-1">{{ $stats['total'] }}</h3>
         </div>
     </div>
-    <div class="col-md-3 col-6">
+    <div class="col-md col-6">
         <div class="card border-0 shadow-sm p-3 h-100 border-start border-4 border-warning" style="border-radius: 12px;">
             <span class="text-muted small fw-semibold">MENUNGGU TINJAUAN</span>
             <h3 class="fw-bold text-warning mb-0 mt-1">{{ $stats['menunggu'] }}</h3>
         </div>
     </div>
-    <div class="col-md-3 col-6">
+    <div class="col-md col-6">
         <div class="card border-0 shadow-sm p-3 h-100 border-start border-4 border-success" style="border-radius: 12px;">
             <span class="text-muted small fw-semibold">DISETUJUI</span>
             <h3 class="fw-bold text-success mb-0 mt-1">{{ $stats['disetujui'] }}</h3>
         </div>
     </div>
-    <div class="col-md-3 col-6">
+    <div class="col-md col-6">
         <div class="card border-0 shadow-sm p-3 h-100 border-start border-4 border-danger" style="border-radius: 12px;">
             <span class="text-muted small fw-semibold">DITOLAK</span>
             <h3 class="fw-bold text-danger mb-0 mt-1">{{ $stats['ditolak'] }}</h3>
+        </div>
+    </div>
+    <div class="col-md col-6">
+        <div class="card border-0 shadow-sm p-3 h-100 border-start border-4 border-secondary" style="border-radius: 12px;">
+            <span class="text-muted small fw-semibold">DIBATALKAN</span>
+            <h3 class="fw-bold text-secondary mb-0 mt-1">{{ $stats['dibatalkan'] }}</h3>
         </div>
     </div>
 </div>
@@ -53,6 +59,7 @@
             <a href="{{ route('reservasi.index', ['status' => 'menunggu']) }}" class="btn {{ request('status') == 'menunggu' ? 'btn-warning text-dark' : 'btn-outline-warning' }}">Menunggu</a>
             <a href="{{ route('reservasi.index', ['status' => 'disetujui']) }}" class="btn {{ request('status') == 'disetujui' ? 'btn-success' : 'btn-outline-success' }}">Disetujui</a>
             <a href="{{ route('reservasi.index', ['status' => 'ditolak']) }}" class="btn {{ request('status') == 'ditolak' ? 'btn-danger' : 'btn-outline-danger' }}">Ditolak</a>
+            <a href="{{ route('reservasi.index', ['status' => 'dibatalkan']) }}" class="btn {{ request('status') == 'dibatalkan' ? 'btn-secondary' : 'btn-outline-secondary' }}">Dibatalkan</a>
         </div>
     </div>
     <div class="card-body">

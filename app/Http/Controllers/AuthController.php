@@ -51,7 +51,14 @@ class AuthController extends Controller
             ->orWhere('no_induk', $login_id)
             ->first();
         if ($guru) {
-            if (Auth::guard('guru')->attempt(['username' => $guru->username, 'password' => $password], $remember)) {
+            if ($guru->menungguPersetujuan()) {
+                // Status akun hanya diberitahukan kalau password-nya benar
+                if (Hash::check($password, $guru->password)) {
+                    return back()->withErrors([
+                        'login_id' => 'Akun guru Anda masih menunggu persetujuan Admin.',
+                    ])->onlyInput('login_id');
+                }
+            } elseif (Auth::guard('guru')->attempt(['username' => $guru->username, 'password' => $password], $remember)) {
                 $request->session()->regenerate();
                 return redirect()->route('guru.dashboard')->with('success', 'Selamat datang kembali ' . $guru->nama . '!');
             }
@@ -130,18 +137,18 @@ class AuthController extends Controller
         $request->validate($rules);
 
         if ($request->role === 'guru') {
-            $guru = \App\Models\Guru::create([
+            \App\Models\Guru::create([
                 'nama' => $request->nama,
                 'username' => $request->username,
                 'password' => $request->password,
                 'no_induk' => $request->no_induk,
                 'status' => $request->status,
+                'status_akun' => 'menunggu',
                 'gender' => $request->gender,
                 'telepon' => $request->telepon,
             ]);
 
-            Auth::guard('guru')->login($guru);
-            return redirect()->route('guru.dashboard')->with('success', 'Pendaftaran berhasil! Selamat datang Guru.');
+            return redirect()->route('login')->with('success', 'Pendaftaran berhasil! Akun guru Anda menunggu persetujuan Admin sebelum bisa digunakan untuk login.');
         } else {
             $siswa = \App\Models\Siswa::create([
                 'nama' => $request->nama,

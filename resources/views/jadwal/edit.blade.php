@@ -8,8 +8,8 @@
     </h2>
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb bg-transparent p-0 m-0">
-            <li class="breadcrumb-item"><a href="{{ route(auth('guru')->check() ? 'guru.dashboard' : 'dashboard') }}" class="text-decoration-none fw-medium text-primary">HOME</a></li>
-            <li class="breadcrumb-item"><a href="{{ route(auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index') }}" class="text-decoration-none fw-medium text-primary">JADWAL</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" class="text-decoration-none fw-medium text-primary">HOME</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('jadwal.index') }}" class="text-decoration-none fw-medium text-primary">JADWAL</a></li>
             <li class="breadcrumb-item active fw-medium" aria-current="page">EDIT</li>
         </ol>
     </nav>
@@ -17,7 +17,7 @@
 
 <div class="card border-0 shadow-sm" style="border-radius: 15px;">
     <div class="card-body p-4">
-        <form action="{{ route(auth('guru')->check() ? 'guru.jadwal.update' : 'jadwal.update', $jadwal->id) }}" method="POST">
+        <form action="{{ route('jadwal.update', $jadwal->id) }}" method="POST">
             @csrf
             @method('PUT')
             <div class="row">
@@ -78,7 +78,7 @@
             </div>
 
             <div class="d-flex justify-content-end gap-2">
-                <a href="{{ route(auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index') }}" class="btn btn-light rounded-pill px-4 shadow-sm border">Batal</a>
+                <a href="{{ route('jadwal.index') }}" class="btn btn-light rounded-pill px-4 shadow-sm border">Batal</a>
                 <button type="submit" class="btn btn-warning rounded-pill px-4 shadow-sm text-white"><i class="fas fa-save me-1"></i> Update Jadwal</button>
             </div>
         </form>

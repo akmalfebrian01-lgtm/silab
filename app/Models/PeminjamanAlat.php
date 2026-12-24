@@ -58,6 +58,14 @@ class PeminjamanAlat extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * Aturan yang sama dengan pengecekan stok saat admin menyetujui.
+     */
+    public function stokCukup(): bool
+    {
+        return $this->alat && $this->alat->stok_tersedia >= $this->jumlah_pinjam;
+    }
+
     public function getNamaPeminjamAttribute()
     {
         if ($this->peminjam_type === 'siswa' && $this->siswa) {

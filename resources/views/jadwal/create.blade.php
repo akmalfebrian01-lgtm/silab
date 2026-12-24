@@ -8,8 +8,8 @@
     </h2>
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb bg-transparent p-0 m-0">
-            <li class="breadcrumb-item"><a href="{{ route(auth('guru')->check() ? 'guru.dashboard' : 'dashboard') }}" class="text-decoration-none fw-medium text-primary">HOME</a></li>
-            <li class="breadcrumb-item"><a href="{{ route(auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index') }}" class="text-decoration-none fw-medium text-primary">JADWAL</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" class="text-decoration-none fw-medium text-primary">HOME</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('jadwal.index') }}" class="text-decoration-none fw-medium text-primary">JADWAL</a></li>
             <li class="breadcrumb-item active fw-medium" aria-current="page">TAMBAH</li>
         </ol>
     </nav>
@@ -17,7 +17,7 @@
 
 <div class="card border-0 shadow-sm" style="border-radius: 15px;">
     <div class="card-body p-4">
-        <form action="{{ route(auth('guru')->check() ? 'guru.jadwal.store' : 'jadwal.store') }}" method="POST">
+        <form action="{{ route('jadwal.store') }}" method="POST">
             @csrf
             <div class="row">
                 <div class="col-md-7 mb-3">
@@ -79,7 +79,7 @@
             <div id="jadwalAvailabilityBox" class="mb-3 d-none"></div>
 
             <div class="d-flex justify-content-end gap-2">
-                <a href="{{ route(auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index') }}" class="btn btn-light rounded-pill px-4 shadow-sm border">Batal</a>
+                <a href="{{ route('jadwal.index') }}" class="btn btn-light rounded-pill px-4 shadow-sm border">Batal</a>
                 <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm"><i class="fas fa-save me-1"></i> Simpan Jadwal</button>
             </div>
         </form>
@@ -110,8 +110,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     box.innerHTML = '<div class="alert alert-success border-0 small mb-0"><i class="fas fa-check-circle me-1"></i> Semua jam pada lab dan tanggal ini masih kosong.</div>';
                     return;
                 }
-                const items = data.slots.map(s => `<span class="badge bg-white text-dark border me-1 mb-1">${s.waktu_mulai}-${s.waktu_selesai} (${s.judul})</span>`).join('');
-                box.innerHTML = `<div class="alert alert-warning border-0 small mb-0"><div class="fw-bold mb-1"><i class="fas fa-exclamation-circle me-1"></i> Jam yang sudah terisi di ${lokasi}:</div>${items}</div>`;
+                const items = data.slots.map(s => `<span class="badge bg-white text-dark border me-1 mb-1">${escapeHtml(s.waktu_mulai)}-${escapeHtml(s.waktu_selesai)} (${escapeHtml(s.judul)})</span>`).join('');
+                box.innerHTML = `<div class="alert alert-warning border-0 small mb-0"><div class="fw-bold mb-1"><i class="fas fa-exclamation-circle me-1"></i> Jam yang sudah terisi di ${escapeHtml(lokasi)}:</div>${items}</div>`;
             })
             .catch(() => box.classList.add('d-none'));
     }

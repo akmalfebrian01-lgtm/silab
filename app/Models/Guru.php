@@ -18,6 +18,7 @@ class Guru extends Authenticatable
         'password',
         'gender',
         'status',
+        'status_akun',
         'alamat',
         'telepon',
         'foto',
@@ -28,6 +29,11 @@ class Guru extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    public function menungguPersetujuan(): bool
+    {
+        return $this->status_akun === 'menunggu';
     }
 
     public function peminjamans()

@@ -22,7 +22,7 @@ class GuruAuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::guard('guru')->attempt($credentials, $request->boolean('remember'))) {
+        if (Auth::guard('guru')->attempt($credentials + ['status_akun' => 'disetujui'], $request->boolean('remember'))) {
             $request->session()->regenerate();
             return redirect()->intended(route('guru.dashboard'))->with('success', 'Selamat datang, Guru!');
         }

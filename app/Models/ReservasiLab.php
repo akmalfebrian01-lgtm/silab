@@ -70,6 +70,7 @@ class ReservasiLab extends Model
             'menunggu' => '<span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i> Menunggu</span>',
             'disetujui' => '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Disetujui</span>',
             'ditolak' => '<span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i> Ditolak</span>',
+            'dibatalkan' => '<span class="badge bg-secondary"><i class="fas fa-ban me-1"></i> Dibatalkan</span>',
             default => '<span class="badge bg-secondary">' . e(ucfirst($this->status)) . '</span>',
         };
     }
@@ -138,6 +139,22 @@ class ReservasiLab extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Jadwal resmi yang bentrok dengan booking ini (booking lain yang masih menunggu tidak dihitung).
+     */
+    public function bentrokJadwal(): ?array
+    {
+        return self::findScheduleConflict(
+            $this->lokasi,
+            $this->tanggal->format('Y-m-d'),
+            $this->waktu_mulai,
+            $this->waktu_selesai,
+            null,
+            $this->id,
+            false
+        );
     }
 
     /**

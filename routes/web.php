@@ -49,15 +49,8 @@ Route::middleware('auth:siswa')->group(function () {
 // Guru Protected Routes (MUST BE BEFORE ADMIN RESOURCE ROUTES TO AVOID OVERLAP)
 Route::middleware('auth:guru')->group(function () {
     Route::get('/guru/dashboard', [GuruDashboardController::class, 'index'])->name('guru.dashboard');
-    Route::resource('guru/jadwal', JadwalPraktikumController::class)->names([
-        'index' => 'guru.jadwal.index',
-        'create' => 'guru.jadwal.create',
-        'store' => 'guru.jadwal.store',
-        'show' => 'guru.jadwal.show',
-        'edit' => 'guru.jadwal.edit',
-        'update' => 'guru.jadwal.update',
-        'destroy' => 'guru.jadwal.destroy',
-    ]);
+    // Guru hanya melihat jadwal; pemakaian lab diajukan lewat booking
+    Route::get('/guru/jadwal', [JadwalPraktikumController::class, 'index'])->name('guru.jadwal.index');
     Route::resource('guru/modul', ModulPembelajaranController::class)->names([
         'index' => 'guru.modul.index',
         'create' => 'guru.modul.create',
@@ -87,7 +80,6 @@ Route::middleware('auth:web,guru')->group(function () {
     Route::resource('siswa', \App\Http\Controllers\SiswaController::class);
     Route::resource('alat', \App\Http\Controllers\AlatController::class);
     Route::resource('bahan', \App\Http\Controllers\BahanController::class);
-    Route::resource('jadwal', JadwalPraktikumController::class);
     Route::resource('modul', ModulPembelajaranController::class);
 
     // Master Akademik
@@ -121,7 +113,11 @@ Route::middleware('auth:web')->group(function () {
     // Audit Log Aktivitas
     Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity-log.index');
 
+    // Kelola Jadwal Praktikum (Admin Only)
+    Route::resource('jadwal', JadwalPraktikumController::class)->except('show');
+
     // Manajemen Data Guru (Admin Only)
+    Route::post('/guru/{guru}/approve', [GuruController::class, 'approve'])->name('guru.approve');
     Route::resource('guru', GuruController::class);
 
     // Rekapitulasi Pemakaian Lab (Spreadsheet Export)

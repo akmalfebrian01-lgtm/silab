@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Guru;
 use App\Http\Requests\StoreGuruRequest;
 use App\Http\Requests\UpdateGuruRequest;
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 
 class GuruController extends Controller
@@ -15,7 +17,7 @@ class GuruController extends Controller
      */
     public function index()
     {
-        $gurus = Guru::latest()->get();
+        $gurus = Guru::orderByRaw("status_akun = 'menunggu' desc")->latest()->get();
         return view('guru.index', compact('gurus'));
     }
 
@@ -89,6 +91,27 @@ class GuruController extends Controller
         $guru->update($validated);
 
         return redirect()->route('guru.index')->with('success', 'Data Guru berhasil diperbarui.');
+    }
+
+    /**
+     * Setujui akun guru hasil pendaftaran mandiri agar bisa login.
+     */
+    public function approve(Guru $guru)
+    {
+        if (!$guru->menungguPersetujuan()) {
+            return back()->with('error', 'Akun guru ini sudah disetujui sebelumnya.');
+        }
+
+        $guru->update(['status_akun' => 'disetujui']);
+
+        ActivityLog::log(
+            'admin',
+            Auth::user()->name ?? 'Admin',
+            'Approve Akun Guru',
+            "Menyetujui akun guru {$guru->nama} ({$guru->no_induk})"
+        );
+
+        return back()->with('success', "Akun guru {$guru->nama} disetujui dan sudah bisa login.");
     }
 
     /**

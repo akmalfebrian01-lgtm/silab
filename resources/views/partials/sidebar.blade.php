@@ -59,7 +59,7 @@
                     <a href="#"><i class="fas fa-user-shield"></i> Data Admin</a>
                 </li>
                 <li>
-                    <a href="{{ route('guru.index') }}" class="{{ request()->routeIs('guru.*') ? 'text-white fw-bold' : '' }}"><i class="fas fa-chalkboard-teacher"></i> Data Guru</a>
+                    <a href="{{ route('guru.index') }}" class="{{ request()->routeIs('guru.*') ? 'text-white fw-bold' : '' }}"><i class="fas fa-chalkboard-teacher"></i> Data Guru <span id="sidebarGuruBadge" class="badge bg-danger rounded-pill ms-1 {{ ($pendingGuruCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $pendingGuruCount ?? 0 }}</span></a>
                 </li>
                 @endif
                 <li>
@@ -137,6 +137,7 @@
         <li class="{{ request()->is('peminjaman*') ? 'active' : '' }}">
             <a href="#peminjamanSubmenu" data-bs-toggle="collapse" aria-expanded="{{ request()->is('peminjaman*') ? 'true' : 'false' }}" class="dropdown-toggle">
                 <i class="fas fa-hand-holding"></i> Peminjaman Alat
+                <span id="sidebarPinjamBadge" class="badge bg-danger rounded-pill ms-1 {{ ($pendingPeminjamanCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $pendingPeminjamanCount ?? 0 }}</span>
             </a>
             <ul class="collapse list-unstyled {{ request()->is('peminjaman*') ? 'show' : '' }}" id="peminjamanSubmenu">
                 <li>
@@ -157,6 +158,27 @@
         </li>
         @endif
 
+        @if($currentRole == 'admin')
+        <!-- Jadwal & Booking Lab Dropdown (Admin) -->
+        @php $isJadwalActive = request()->routeIs('jadwal.*', 'reservasi.*'); @endphp
+        <li class="{{ $isJadwalActive ? 'active' : '' }}">
+            <a href="#jadwalSubmenu" data-bs-toggle="collapse" aria-expanded="{{ $isJadwalActive ? 'true' : 'false' }}" class="dropdown-toggle">
+                <i class="fas fa-calendar-alt"></i> Jadwal &amp; Booking Lab
+                <span id="sidebarJadwalBadge" class="badge bg-danger rounded-pill ms-1 {{ ($pendingReservasiCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $pendingReservasiCount ?? 0 }}</span>
+            </a>
+            <ul class="collapse list-unstyled {{ $isJadwalActive ? 'show' : '' }}" id="jadwalSubmenu">
+                <li>
+                    <a href="{{ route('reservasi.index') }}" class="{{ request()->routeIs('reservasi.*') ? 'text-white fw-bold' : '' }}"><i class="fas fa-calendar-check"></i> Pengajuan Booking <span id="sidebarReservasiBadge" class="badge bg-danger rounded-pill ms-1 {{ ($pendingReservasiCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $pendingReservasiCount ?? 0 }}</span></a>
+                </li>
+                <li>
+                    <a href="{{ route('jadwal.index') }}" class="{{ request()->routeIs('jadwal.index', 'jadwal.edit') ? 'text-white fw-bold' : '' }}"><i class="fas fa-calendar-week"></i> Data Jadwal</a>
+                </li>
+                <li>
+                    <a href="{{ route('jadwal.create') }}" class="{{ request()->routeIs('jadwal.create') ? 'text-white fw-bold' : '' }}"><i class="fas fa-plus"></i> Tambah Jadwal</a>
+                </li>
+            </ul>
+        </li>
+        @else
         <!-- Jadwal Laboratorium Dropdown -->
         <li class="{{ request()->is('jadwal*') || request()->is('guru/jadwal*') ? 'active' : '' }}">
             <a href="#jadwalSubmenu" data-bs-toggle="collapse" aria-expanded="{{ request()->is('jadwal*') || request()->is('guru/jadwal*') ? 'true' : 'false' }}" class="dropdown-toggle">
@@ -165,10 +187,7 @@
             <ul class="collapse list-unstyled {{ request()->is('jadwal*') || request()->is('guru/jadwal*') ? 'show' : '' }}" id="jadwalSubmenu">
                 @if($currentRole != 'siswa')
                 <li>
-                    <a href="{{ route($currentRole == 'guru' ? 'guru.jadwal.create' : 'jadwal.create') }}" class="{{ request()->routeIs('*.jadwal.create') ? 'text-white fw-bold' : '' }}"><i class="fas fa-plus"></i> Tambah Jadwal</a>
-                </li>
-                <li>
-                    <a href="{{ route($currentRole == 'guru' ? 'guru.jadwal.index' : 'jadwal.index') }}" class="{{ request()->routeIs('*.jadwal.index') ? 'text-white fw-bold' : '' }}"><i class="fas fa-calendar-week"></i> Data Jadwal</a>
+                    <a href="{{ route('guru.jadwal.index') }}" class="{{ request()->routeIs('guru.jadwal.index') ? 'text-white fw-bold' : '' }}"><i class="fas fa-calendar-week"></i> Data Jadwal</a>
                 </li>
                 @else
                 <li>
@@ -178,15 +197,8 @@
             </ul>
         </li>
 
-        <!-- Booking / Reservasi Lab -->
-        @if($currentRole == 'admin')
-        <li class="{{ request()->is('reservasi*') ? 'active' : '' }}">
-            <a href="{{ route('reservasi.index') }}" class="d-flex justify-content-between align-items-center">
-                <span><i class="fas fa-calendar-check"></i> Reservasi Lab</span>
-                <span id="sidebarReservasiBadge" class="badge bg-danger rounded-pill {{ ($pendingReservasiCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $pendingReservasiCount ?? 0 }}</span>
-            </a>
-        </li>
-        @elseif($currentRole == 'guru')
+        <!-- Booking Lab (Guru & Siswa) -->
+        @if($currentRole == 'guru')
         <li class="{{ request()->is('guru/reservasi*') ? 'active' : '' }}">
             <a href="{{ route('guru.reservasi.index') }}">
                 <i class="fas fa-calendar-plus"></i> Booking Lab
@@ -198,6 +210,7 @@
                 <i class="fas fa-calendar-plus"></i> Booking Lab
             </a>
         </li>
+        @endif
         @endif
 
         <!-- Modul Pembelajaran Dropdown -->

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JadwalPraktikum;
 use App\Models\ReservasiLab;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class JadwalPraktikumController extends Controller
 {
@@ -51,19 +52,9 @@ class JadwalPraktikumController extends Controller
             return back()->withErrors(['waktu_mulai' => $msg])->with('error', $msg)->withInput();
         }
 
-        if (auth('guru')->check()) {
-            $validated['guru_id'] = auth('guru')->id();
-        }
-
         JadwalPraktikum::create($validated);
 
-        $redirectRoute = auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index';
-        return redirect()->route($redirectRoute)->with('success', 'Jadwal Praktikum berhasil ditambahkan.');
-    }
-
-    public function show(string $id)
-    {
-        //
+        return redirect()->route('jadwal.index')->with('success', 'Jadwal Praktikum berhasil ditambahkan.');
     }
 
     public function edit(JadwalPraktikum $jadwal)
@@ -98,16 +89,15 @@ class JadwalPraktikumController extends Controller
             return back()->withErrors(['waktu_mulai' => $msg])->with('error', $msg)->withInput();
         }
 
-        $jadwal->update($validated);
+        // Satu transaksi dengan sinkronisasi reservasi_labs di model
+        DB::transaction(fn() => $jadwal->update($validated));
 
-        $redirectRoute = auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index';
-        return redirect()->route($redirectRoute)->with('success', 'Jadwal Praktikum berhasil diperbarui.');
+        return redirect()->route('jadwal.index')->with('success', 'Jadwal Praktikum berhasil diperbarui.');
     }
 
     public function destroy(JadwalPraktikum $jadwal)
     {
-        $jadwal->delete();
-        $redirectRoute = auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index';
-        return redirect()->route($redirectRoute)->with('success', 'Jadwal Praktikum berhasil dihapus.');
+        DB::transaction(fn() => $jadwal->delete());
+        return redirect()->route('jadwal.index')->with('success', 'Jadwal Praktikum berhasil dihapus.');
     }
 }

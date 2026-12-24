@@ -129,10 +129,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     const badgeClass = s.sumber === 'Jadwal Resmi' ? 'bg-danger' : 'bg-warning text-dark';
                     html += `<li class="list-group-item px-0 py-2">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="badge bg-light text-dark border font-monospace">${s.waktu_mulai} - ${s.waktu_selesai}</span>
-                            <span class="badge ${badgeClass}">${s.sumber}</span>
+                            <span class="badge bg-light text-dark border font-monospace">${escapeHtml(s.waktu_mulai)} - ${escapeHtml(s.waktu_selesai)}</span>
+                            <span class="badge ${badgeClass}">${escapeHtml(s.sumber)}</span>
                         </div>
-                        <div class="small fw-semibold text-dark mt-1">${s.judul}</div>
+                        <div class="small fw-semibold text-dark mt-1">${escapeHtml(s.judul)}</div>
                     </li>`;
                 });
                 html += '</ul>';
