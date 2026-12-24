@@ -41,6 +41,23 @@
     </div>
     @endif
 
+    @if(($stats['reservasi_menunggu'] ?? 0) > 0)
+    <div class="col-md-4">
+        <div class="alert alert-primary border-0 shadow-sm rounded-4 d-flex align-items-center justify-content-between p-3 mb-0 h-100">
+            <div class="d-flex align-items-center">
+                <div class="bg-primary text-white rounded-3 p-2 me-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                    <i class="fas fa-calendar-check fs-5"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold">{{ $stats['reservasi_menunggu'] }} Booking Lab Menunggu</h6>
+                    <small class="text-muted">Perlu konfirmasi jadwal lab</small>
+                </div>
+            </div>
+            <a href="{{ route('reservasi.index') }}" class="btn btn-sm btn-primary rounded-pill fw-bold">Tinjau</a>
+        </div>
+    </div>
+    @endif
+
     @if($stats['kerusakan_menunggu'] > 0)
     <div class="col-md-4">
         <div class="alert alert-danger border-0 shadow-sm rounded-4 d-flex align-items-center justify-content-between p-3 mb-0 h-100">

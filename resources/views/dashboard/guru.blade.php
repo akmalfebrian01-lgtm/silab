@@ -187,6 +187,15 @@
                             <small class="text-muted">Alat lab bermasalah</small>
                         </a>
                     </div>
+                    <div class="col-12">
+                        <a href="{{ route('guru.reservasi.create') }}" class="btn btn-light border w-100 text-start p-3 rounded-3 text-decoration-none d-flex align-items-center">
+                            <i class="fas fa-calendar-plus text-primary fs-4 me-3"></i>
+                            <div>
+                                <strong class="d-block text-dark">Booking / Reservasi Lab</strong>
+                                <small class="text-muted">Ajukan jadwal pemakaian Lab Fisika, Kimia, atau Biologi</small>
+                            </div>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

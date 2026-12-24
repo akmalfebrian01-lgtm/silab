@@ -32,7 +32,7 @@
                     <label class="form-label fw-bold text-secondary">Laboratorium yang Dipakai <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="fas fa-flask text-primary"></i></span>
-                        <select name="lokasi" class="form-select border-start-0 bg-light @error('lokasi') is-invalid @enderror" required>
+                        <select id="jadwalLokasiInput" name="lokasi" class="form-select border-start-0 bg-light @error('lokasi') is-invalid @enderror" required>
                             <option value="" disabled {{ old('lokasi') ? '' : 'selected' }}>-- Pilih Laboratorium --</option>
                             @foreach($labOptions as $value => $label)
                                 <option value="{{ $value }}" {{ old('lokasi') === $value ? 'selected' : '' }}>{{ $label }}</option>
@@ -48,7 +48,7 @@
                     <label class="form-label fw-bold text-secondary">Tanggal <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="fas fa-calendar-alt text-primary"></i></span>
-                        <input type="date" name="tanggal" class="form-control border-start-0 bg-light @error('tanggal') is-invalid @enderror" value="{{ old('tanggal') }}" required>
+                        <input id="jadwalTanggalInput" type="date" name="tanggal" class="form-control border-start-0 bg-light @error('tanggal') is-invalid @enderror" value="{{ old('tanggal') }}" required>
                     </div>
                     @error('tanggal') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                 </div>
@@ -76,6 +76,8 @@
                 @error('deskripsi') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
             </div>
 
+            <div id="jadwalAvailabilityBox" class="mb-3 d-none"></div>
+
             <div class="d-flex justify-content-end gap-2">
                 <a href="{{ route(auth('guru')->check() ? 'guru.jadwal.index' : 'jadwal.index') }}" class="btn btn-light rounded-pill px-4 shadow-sm border">Batal</a>
                 <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm"><i class="fas fa-save me-1"></i> Simpan Jadwal</button>
@@ -83,4 +85,41 @@
         </form>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const lokasiEl = document.getElementById('jadwalLokasiInput');
+    const tanggalEl = document.getElementById('jadwalTanggalInput');
+    const box = document.getElementById('jadwalAvailabilityBox');
+
+    function checkSlots() {
+        const lokasi = lokasiEl.value;
+        const tanggal = tanggalEl.value;
+        if (!lokasi || !tanggal) {
+            box.classList.add('d-none');
+            return;
+        }
+        box.classList.remove('d-none');
+        box.innerHTML = '<div class="alert alert-light border small mb-0"><i class="fas fa-spinner fa-spin me-1"></i> Mengecek jadwal terisi...</div>';
+
+        fetch(`{{ route('reservasi.cekJadwal') }}?lokasi=${encodeURIComponent(lokasi)}&tanggal=${encodeURIComponent(tanggal)}`)
+            .then(r => r.json())
+            .then(data => {
+                if (!data.slots || data.slots.length === 0) {
+                    box.innerHTML = '<div class="alert alert-success border-0 small mb-0"><i class="fas fa-check-circle me-1"></i> Semua jam pada lab dan tanggal ini masih kosong.</div>';
+                    return;
+                }
+                const items = data.slots.map(s => `<span class="badge bg-white text-dark border me-1 mb-1">${s.waktu_mulai}-${s.waktu_selesai} (${s.judul})</span>`).join('');
+                box.innerHTML = `<div class="alert alert-warning border-0 small mb-0"><div class="fw-bold mb-1"><i class="fas fa-exclamation-circle me-1"></i> Jam yang sudah terisi di ${lokasi}:</div>${items}</div>`;
+            })
+            .catch(() => box.classList.add('d-none'));
+    }
+
+    lokasiEl.addEventListener('change', checkSlots);
+    tanggalEl.addEventListener('change', checkSlots);
+    if (lokasiEl.value && tanggalEl.value) checkSlots();
+});
+</script>
+@endpush
 @endsection

@@ -19,6 +19,7 @@ use App\Http\Controllers\SiswaNilaiController;
 use App\Http\Controllers\LaporanKerusakanController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\RekapPemakaianLabController;
+use App\Http\Controllers\ReservasiLabController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -40,6 +41,9 @@ Route::middleware('auth:siswa')->group(function () {
     Route::get('/siswa/nilai', [SiswaNilaiController::class, 'index'])->name('siswa.nilai.index');
     Route::post('/siswa/laporan/{id}/upload', [SiswaNilaiController::class, 'uploadLaporan'])->name('siswa.laporan.upload');
     Route::resource('siswa/kerusakan', LaporanKerusakanController::class)->names('siswa.kerusakan');
+    Route::get('/siswa/reservasi', [ReservasiLabController::class, 'userIndex'])->name('siswa.reservasi.index');
+    Route::get('/siswa/reservasi/create', [ReservasiLabController::class, 'create'])->name('siswa.reservasi.create');
+    Route::post('/siswa/reservasi', [ReservasiLabController::class, 'store'])->name('siswa.reservasi.store');
 });
 
 // Guru Protected Routes (MUST BE BEFORE ADMIN RESOURCE ROUTES TO AVOID OVERLAP)
@@ -73,6 +77,9 @@ Route::middleware('auth:guru')->group(function () {
     Route::post('/guru/presensi', [PresensiPraktikumController::class, 'store'])->name('guru.presensi.store');
     Route::resource('guru/nilai', NilaiPraktikumController::class)->names('guru.nilai');
     Route::resource('guru/kerusakan', LaporanKerusakanController::class)->names('guru.kerusakan');
+    Route::get('/guru/reservasi', [ReservasiLabController::class, 'userIndex'])->name('guru.reservasi.index');
+    Route::get('/guru/reservasi/create', [ReservasiLabController::class, 'create'])->name('guru.reservasi.create');
+    Route::post('/guru/reservasi', [ReservasiLabController::class, 'store'])->name('guru.reservasi.store');
 });
 
 // Shared Protected Routes (Admin & Guru)
@@ -95,6 +102,7 @@ Route::middleware('auth:web,guru')->group(function () {
 // Admin & Dashboard Routes
 Route::middleware('auth:web,guru,siswa')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/reservasi/cek-jadwal', [ReservasiLabController::class, 'checkAvailability'])->name('reservasi.cekJadwal');
 });
 
 // Admin Protected Routes
@@ -119,4 +127,10 @@ Route::middleware('auth:web')->group(function () {
     // Rekapitulasi Pemakaian Lab (Spreadsheet Export)
     Route::get('/rekap-pemakaian-lab', [RekapPemakaianLabController::class, 'index'])->name('rekap.index');
     Route::get('/rekap-pemakaian-lab/export', [RekapPemakaianLabController::class, 'export'])->name('rekap.export');
+
+    // Reservasi / Booking Lab & Notifikasi Admin
+    Route::get('/reservasi', [ReservasiLabController::class, 'adminIndex'])->name('reservasi.index');
+    Route::post('/reservasi/{id}/approve', [ReservasiLabController::class, 'approve'])->name('reservasi.approve');
+    Route::post('/reservasi/{id}/reject', [ReservasiLabController::class, 'reject'])->name('reservasi.reject');
+    Route::get('/admin/notifikasi-reservasi', [ReservasiLabController::class, 'adminNotifications'])->name('admin.notifikasi.reservasi');
 });

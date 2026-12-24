@@ -20,21 +20,66 @@
         <span class="system-title ms-3">Sistem Informasi Laboratorium</span>
     </div>
     
-    <div class="user-dropdown dropdown">
-        <a class="nav-link dropdown-toggle text-dark d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="d-none d-md-inline me-2 fw-medium">{{ $displayName }}</span>
-            <img src="https://ui-avatars.com/api/?name={{ urlencode($displayName) }}&background=0b86c8&color=fff&rounded=true" alt="User" width="35" class="rounded-circle border">
-        </a>
-        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
-            <li><a class="dropdown-item py-2" href="#"><i class="fas fa-user-circle me-2 text-primary"></i> Profil Saya</a></li>
-            <li><a class="dropdown-item py-2" href="#"><i class="fas fa-cog me-2 text-secondary"></i> Pengaturan</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li>
-                <form action="{{ route($logoutRoute) }}" method="POST" class="d-inline">
-                    @csrf
-                    <button type="submit" class="dropdown-item py-2 text-danger" style="background: none; border: none; width: 100%; text-align: left;"><i class="fas fa-sign-out-alt me-2"></i> Logout</button>
-                </form>
-            </li>
-        </ul>
+    <div class="d-flex align-items-center gap-3">
+        @if(Auth::guard('web')->check())
+        <!-- Admin Reservasi Notification Bell -->
+        <div class="dropdown">
+            <button type="button" id="adminNotifBell" class="btn btn-light position-relative rounded-circle border shadow-sm d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;" data-bs-toggle="dropdown" aria-expanded="false" title="Notifikasi Booking Lab">
+                <i class="fas fa-bell text-secondary"></i>
+                <span id="adminNotifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {{ ($pendingReservasiCount ?? 0) > 0 ? '' : 'd-none' }}" style="font-size: 10px;">
+                    {{ $pendingReservasiCount ?? 0 }}
+                </span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-0" style="width: 330px; max-width: 90vw; border-radius: 12px; overflow: hidden;">
+                <div class="px-3 py-2 bg-primary bg-opacity-10 border-bottom d-flex justify-content-between align-items-center">
+                    <span class="fw-bold small text-dark"><i class="fas fa-calendar-check text-primary me-1"></i> Notifikasi Booking Lab</span>
+                    <span id="adminNotifHeaderCount" class="badge bg-danger rounded-pill">{{ $pendingReservasiCount ?? 0 }} Baru</span>
+                </div>
+                <div id="adminNotifList" style="max-height: 290px; overflow-y: auto;">
+                    @forelse($pendingReservasis ?? [] as $rsv)
+                        <a href="{{ route('reservasi.index') }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <span class="fw-semibold small text-dark">{{ $rsv->nama_pemohon }}</span>
+                                <small class="text-muted" style="font-size: 10px;">{{ $rsv->created_at ? $rsv->created_at->diffForHumans() : '' }}</small>
+                            </div>
+                            <div class="small text-secondary mt-1">
+                                Booking <span class="badge bg-info-subtle text-info">{{ $rsv->lokasi }}</span> — {{ Str::limit($rsv->judul, 32) }}
+                            </div>
+                            <div class="text-muted mt-1" style="font-size: 11px;">
+                                <i class="far fa-calendar-alt me-1"></i>{{ $rsv->tanggal->translatedFormat('d M Y') }} &bull; {{ \Carbon\Carbon::parse($rsv->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($rsv->waktu_selesai)->format('H:i') }}
+                            </div>
+                        </a>
+                    @empty
+                        <div class="p-3 text-center text-muted small">
+                            <i class="fas fa-check-circle text-success me-1"></i> Tidak ada pengajuan booking lab baru.
+                        </div>
+                    @endforelse
+                </div>
+                <div class="p-2 text-center bg-light">
+                    <a href="{{ route('reservasi.index') }}" class="small fw-semibold text-primary text-decoration-none">
+                        Kelola Semua Reservasi Lab &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+        @endif
+
+        <div class="user-dropdown dropdown">
+            <a class="nav-link dropdown-toggle text-dark d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="d-none d-md-inline me-2 fw-medium">{{ $displayName }}</span>
+                <img src="https://ui-avatars.com/api/?name={{ urlencode($displayName) }}&background=0b86c8&color=fff&rounded=true" alt="User" width="35" class="rounded-circle border">
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+                <li><a class="dropdown-item py-2" href="#"><i class="fas fa-user-circle me-2 text-primary"></i> Profil Saya</a></li>
+                <li><a class="dropdown-item py-2" href="#"><i class="fas fa-cog me-2 text-secondary"></i> Pengaturan</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form action="{{ route($logoutRoute) }}" method="POST" class="d-inline">
+                        @csrf
+                        <button type="submit" class="dropdown-item py-2 text-danger" style="background: none; border: none; width: 100%; text-align: left;"><i class="fas fa-sign-out-alt me-2"></i> Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
     </div>
 </nav>

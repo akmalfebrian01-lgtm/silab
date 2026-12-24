@@ -178,6 +178,28 @@
             </ul>
         </li>
 
+        <!-- Booking / Reservasi Lab -->
+        @if($currentRole == 'admin')
+        <li class="{{ request()->is('reservasi*') ? 'active' : '' }}">
+            <a href="{{ route('reservasi.index') }}" class="d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-calendar-check"></i> Reservasi Lab</span>
+                <span id="sidebarReservasiBadge" class="badge bg-danger rounded-pill {{ ($pendingReservasiCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $pendingReservasiCount ?? 0 }}</span>
+            </a>
+        </li>
+        @elseif($currentRole == 'guru')
+        <li class="{{ request()->is('guru/reservasi*') ? 'active' : '' }}">
+            <a href="{{ route('guru.reservasi.index') }}">
+                <i class="fas fa-calendar-plus"></i> Booking Lab
+            </a>
+        </li>
+        @elseif($currentRole == 'siswa')
+        <li class="{{ request()->is('siswa/reservasi*') ? 'active' : '' }}">
+            <a href="{{ route('siswa.reservasi.index') }}">
+                <i class="fas fa-calendar-plus"></i> Booking Lab
+            </a>
+        </li>
+        @endif
+
         <!-- Modul Pembelajaran Dropdown -->
         <li class="{{ request()->is('modul*') || request()->is('guru/modul*') ? 'active' : '' }}">
             <a href="#modulSubmenu" data-bs-toggle="collapse" aria-expanded="{{ request()->is('modul*') || request()->is('guru/modul*') ? 'true' : 'false' }}" class="dropdown-toggle">

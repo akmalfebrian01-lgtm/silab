@@ -153,36 +153,47 @@
 
 <!-- Shortcuts Section -->
 <div class="row g-3">
-    <div class="col-md-4">
-        <a href="{{ route('siswa.nilai.index') }}" class="btn btn-white border shadow-sm w-100 text-start p-3 rounded-4 text-decoration-none d-flex align-items-center">
+    <div class="col-md-3 col-sm-6">
+        <a href="{{ route('siswa.nilai.index') }}" class="btn btn-white border shadow-sm w-100 text-start p-3 rounded-4 text-decoration-none d-flex align-items-center h-100">
             <div class="bg-primary text-white rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                 <i class="fas fa-file-upload fs-4"></i>
             </div>
             <div>
-                <strong class="d-block text-dark">Kumpul Laporan Praktikum</strong>
+                <strong class="d-block text-dark">Kumpul Laporan</strong>
                 <small class="text-muted">Upload PDF / DOCX laporan</small>
             </div>
         </a>
     </div>
-    <div class="col-md-4">
-        <a href="{{ route('siswa.peminjaman.create') }}" class="btn btn-white border shadow-sm w-100 text-start p-3 rounded-4 text-decoration-none d-flex align-items-center">
+    <div class="col-md-3 col-sm-6">
+        <a href="{{ route('siswa.reservasi.create') }}" class="btn btn-white border shadow-sm w-100 text-start p-3 rounded-4 text-decoration-none d-flex align-items-center h-100">
+            <div class="bg-success text-white rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="fas fa-calendar-plus fs-4"></i>
+            </div>
+            <div>
+                <strong class="d-block text-dark">Booking Lab</strong>
+                <small class="text-muted">Reservasi jadwal ruang lab</small>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <a href="{{ route('siswa.peminjaman.create') }}" class="btn btn-white border shadow-sm w-100 text-start p-3 rounded-4 text-decoration-none d-flex align-items-center h-100">
             <div class="bg-info text-white rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                 <i class="fas fa-hand-holding fs-4"></i>
             </div>
             <div>
                 <strong class="d-block text-dark">Pinjam Alat Lab</strong>
-                <small class="text-muted">Ajukan permohonan peminjaman</small>
+                <small class="text-muted">Ajukan pinjam alat</small>
             </div>
         </a>
     </div>
-    <div class="col-md-4">
-        <a href="{{ route('siswa.kerusakan.create') }}" class="btn btn-white border shadow-sm w-100 text-start p-3 rounded-4 text-decoration-none d-flex align-items-center">
+    <div class="col-md-3 col-sm-6">
+        <a href="{{ route('siswa.kerusakan.create') }}" class="btn btn-white border shadow-sm w-100 text-start p-3 rounded-4 text-decoration-none d-flex align-items-center h-100">
             <div class="bg-danger text-white rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                 <i class="fas fa-tools fs-4"></i>
             </div>
             <div>
-                <strong class="d-block text-dark">Lapor Kerusakan Alat</strong>
-                <small class="text-muted">Laporkan kendala alat laboratorium</small>
+                <strong class="d-block text-dark">Lapor Kerusakan</strong>
+                <small class="text-muted">Laporkan kendala alat</small>
             </div>
         </a>
     </div>

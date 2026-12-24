@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JadwalPraktikum;
+use App\Models\ReservasiLab;
 use Illuminate\Http\Request;
 
 class JadwalPraktikumController extends Controller
@@ -32,9 +33,23 @@ class JadwalPraktikumController extends Controller
             'lokasi' => 'required|in:' . implode(',', array_keys(self::LAB_OPTIONS)),
             'tanggal' => 'required|date',
             'waktu_mulai' => 'required',
-            'waktu_selesai' => 'required',
+            'waktu_selesai' => 'required|after:waktu_mulai',
             'deskripsi' => 'nullable|string',
+        ], [
+            'waktu_selesai.after' => 'Waktu selesai harus lebih besar dari waktu mulai.',
         ]);
+
+        $conflict = ReservasiLab::findScheduleConflict(
+            $validated['lokasi'],
+            $validated['tanggal'],
+            $validated['waktu_mulai'],
+            $validated['waktu_selesai']
+        );
+
+        if ($conflict) {
+            $msg = ReservasiLab::formatConflictMessage($conflict, $validated['tanggal']);
+            return back()->withErrors(['waktu_mulai' => $msg])->with('error', $msg)->withInput();
+        }
 
         if (auth('guru')->check()) {
             $validated['guru_id'] = auth('guru')->id();
@@ -64,9 +79,24 @@ class JadwalPraktikumController extends Controller
             'lokasi' => 'required|in:' . implode(',', array_keys(self::LAB_OPTIONS)),
             'tanggal' => 'required|date',
             'waktu_mulai' => 'required',
-            'waktu_selesai' => 'required',
+            'waktu_selesai' => 'required|after:waktu_mulai',
             'deskripsi' => 'nullable|string',
+        ], [
+            'waktu_selesai.after' => 'Waktu selesai harus lebih besar dari waktu mulai.',
         ]);
+
+        $conflict = ReservasiLab::findScheduleConflict(
+            $validated['lokasi'],
+            $validated['tanggal'],
+            $validated['waktu_mulai'],
+            $validated['waktu_selesai'],
+            $jadwal->id
+        );
+
+        if ($conflict) {
+            $msg = ReservasiLab::formatConflictMessage($conflict, $validated['tanggal']);
+            return back()->withErrors(['waktu_mulai' => $msg])->with('error', $msg)->withInput();
+        }
 
         $jadwal->update($validated);
 

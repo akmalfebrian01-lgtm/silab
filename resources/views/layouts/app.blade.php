@@ -142,6 +142,50 @@
                 }
             })
         }
+        @if(Auth::guard('web')->check())
+        // Live Polling Notifikasi Reservasi Lab untuk Admin (setiap 15 detik)
+        function refreshAdminReservasiNotif() {
+            fetch('{{ route('admin.notifikasi.reservasi') }}', { headers: { 'Accept': 'application/json' } })
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                    if (!data) return;
+                    const badge = document.getElementById('adminNotifBadge');
+                    const hdrBadge = document.getElementById('adminNotifHeaderCount');
+                    const sideBadge = document.getElementById('sidebarReservasiBadge');
+                    const list = document.getElementById('adminNotifList');
+
+                    [badge, sideBadge].forEach(el => {
+                        if (!el) return;
+                        el.textContent = data.count;
+                        el.classList.toggle('d-none', data.count <= 0);
+                    });
+                    if (hdrBadge) hdrBadge.textContent = data.count + ' Baru';
+
+                    if (list) {
+                        if (!data.items || data.items.length === 0) {
+                            list.innerHTML = '<div class="p-3 text-center text-muted small"><i class="fas fa-check-circle text-success me-1"></i> Tidak ada pengajuan booking lab baru.</div>';
+                        } else {
+                            list.innerHTML = data.items.map(item => `
+                                <a href="{{ route('reservasi.index') }}" class="dropdown-item py-2 px-3 border-bottom text-wrap">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <span class="fw-semibold small text-dark">${item.pemohon}</span>
+                                        <small class="text-muted" style="font-size: 10px;">${item.time_ago}</small>
+                                    </div>
+                                    <div class="small text-secondary mt-1">
+                                        Booking <span class="badge bg-info-subtle text-info">${item.lokasi}</span> — ${item.judul}
+                                    </div>
+                                    <div class="text-muted mt-1" style="font-size: 11px;">
+                                        <i class="far fa-calendar-alt me-1"></i>${item.tanggal} &bull; ${item.jam}
+                                    </div>
+                                </a>
+                            `).join('');
+                        }
+                    }
+                })
+                .catch(() => {});
+        }
+        setInterval(refreshAdminReservasiNotif, 15000);
+        @endif
     </script>
     
     @stack('scripts')

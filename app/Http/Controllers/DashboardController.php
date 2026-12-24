@@ -8,6 +8,7 @@ use App\Models\Guru;
 use App\Models\JadwalPraktikum;
 use App\Models\ModulPembelajaran;
 use App\Models\PeminjamanAlat;
+use App\Models\ReservasiLab;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -37,6 +38,7 @@ class DashboardController extends Controller
             'modul' => ModulPembelajaran::count(),
             'peminjaman_aktif' => PeminjamanAlat::whereIn('status', ['dipinjam', 'terlambat'])->count(),
             'peminjaman_menunggu' => PeminjamanAlat::where('status', 'menunggu')->count(),
+            'reservasi_menunggu' => ReservasiLab::where('status', 'menunggu')->count(),
             'kerusakan_menunggu' => \App\Models\LaporanKerusakan::where('status', 'menunggu')->count(),
             'bahan_menipis' => $bahanMenipis->count(),
             'bahan_kadaluarsa' => $bahanKadaluarsa->count(),
