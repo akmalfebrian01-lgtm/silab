@@ -22,13 +22,21 @@ class JadwalPraktikum extends Model
     {
         static::updated(function (JadwalPraktikum $jadwal) {
             if ($jadwal->wasChanged(['judul', 'lokasi', 'tanggal', 'waktu_mulai', 'waktu_selesai'])) {
-                $jadwal->reservasiLabs()->update([
-                    'judul' => $jadwal->judul,
-                    'lokasi' => $jadwal->lokasi,
-                    'tanggal' => $jadwal->tanggal->format('Y-m-d'),
-                    'waktu_mulai' => $jadwal->waktu_mulai,
-                    'waktu_selesai' => $jadwal->waktu_selesai,
-                ]);
+                foreach ($jadwal->reservasiLabs()->get() as $reservasi) {
+                    $lama = $reservasi->ringkasan;
+                    $reservasi->update([
+                        'judul' => $jadwal->judul,
+                        'lokasi' => $jadwal->lokasi,
+                        'tanggal' => $jadwal->tanggal->format('Y-m-d'),
+                        'waktu_mulai' => $jadwal->waktu_mulai,
+                        'waktu_selesai' => $jadwal->waktu_selesai,
+                    ]);
+
+                    // Ganti judul saja tidak perlu dikabarkan
+                    if ($reservasi->ringkasan !== $lama) {
+                        $reservasi->beritahuPemohon('diubah', 'Jadwal booking lab diubah', "Dari {$lama} menjadi {$reservasi->ringkasan}");
+                    }
+                }
 
                 PeminjamanAlat::whereIn('reservasi_lab_id', $jadwal->reservasiLabs()->pluck('id'))
                     ->whereIn('status', ['menunggu', 'disetujui'])
@@ -41,11 +49,14 @@ class JadwalPraktikum extends Model
 
         // Harus sebelum delete: setelahnya foreign key di reservasi_labs sudah menjadi null
         static::deleting(function (JadwalPraktikum $jadwal) {
-            $jadwal->reservasiLabs->each->batalkanAlat('Dibatalkan karena jadwal praktikumnya telah dihapus.');
-            $jadwal->reservasiLabs()->update([
-                'status' => 'dibatalkan',
-                'catatan_admin' => 'Booking dibatalkan karena jadwal praktikumnya telah dihapus.',
-            ]);
+            foreach ($jadwal->reservasiLabs()->get() as $reservasi) {
+                $reservasi->batalkanAlat('Dibatalkan karena jadwal praktikumnya telah dihapus.');
+                $reservasi->update([
+                    'status' => 'dibatalkan',
+                    'catatan_admin' => 'Booking dibatalkan karena jadwal praktikumnya telah dihapus.',
+                ]);
+                $reservasi->beritahuPemohon('ditolak', 'Booking lab dibatalkan', $reservasi->ringkasan . '. Jadwalnya dihapus oleh admin.');
+            }
         });
     }
 

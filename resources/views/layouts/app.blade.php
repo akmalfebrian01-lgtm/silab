@@ -238,6 +238,32 @@
                 .catch(() => {});
         }
         setInterval(refreshAdminReservasiNotif, 15000);
+        @elseif(Auth::guard('guru')->check() || Auth::guard('siswa')->check())
+        // Lonceng Guru & Siswa (setiap 30 detik). HTML dari server sudah di-escape oleh Blade.
+        function setUserNotifCount(count) {
+            const badge = document.getElementById('userNotifBadge');
+            badge.textContent = count;
+            badge.classList.toggle('d-none', count <= 0);
+        }
+        setInterval(() => {
+            const bell = document.getElementById('userNotifBell');
+            if (bell.getAttribute('aria-expanded') === 'true') return; // jangan ganti isi saat sedang dibaca
+            fetch('{{ route('notifikasi.index') }}', { headers: { 'Accept': 'application/json' } })
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                    if (!data) return;
+                    setUserNotifCount(data.count);
+                    document.getElementById('userNotifList').innerHTML = data.html;
+                })
+                .catch(() => {});
+        }, 30000);
+        document.getElementById('userNotifBell').addEventListener('shown.bs.dropdown', () => {
+            if (document.getElementById('userNotifBadge').classList.contains('d-none')) return;
+            fetch('{{ route('notifikasi.dibaca') }}', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            }).then(res => { if (res.ok) setUserNotifCount(0); }).catch(() => {});
+        });
         @endif
     </script>
     

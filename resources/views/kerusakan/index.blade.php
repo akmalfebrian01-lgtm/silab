@@ -111,7 +111,7 @@
                         </td>
                         <td>
                             <span>{{ $item->nama_pelapor }}</span>
-                            <br><small class="text-muted">{{ $item->created_at->format('d M Y H:i') }}</small>
+                            <br><small class="text-muted">{{ $item->created_at->translatedFormat('d M Y H:i') }}</small>
                         </td>
                         <td>{!! $item->urgensi_badge !!}</td>
                         <td>

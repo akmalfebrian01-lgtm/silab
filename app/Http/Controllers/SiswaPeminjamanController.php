@@ -41,8 +41,9 @@ class SiswaPeminjamanController extends Controller
 
         $alat = Alat::findOrFail($request->alat_id);
 
-        if ($alat->stok_tersedia < $request->jumlah_pinjam) {
-            return back()->withInput()->with('error', "Stok alat '{$alat->nama_alat}' tidak mencukupi saat ini. Tersedia: {$alat->stok_tersedia}");
+        $sisa = $alat->stokUntukPeriode($request->tgl_pinjam, $request->tgl_kembali_rencana);
+        if ($sisa < $request->jumlah_pinjam) {
+            return back()->withInput()->with('error', "Stok alat '{$alat->nama_alat}' tidak mencukupi pada tanggal itu. Tersedia: {$sisa}. Sebagian stok mungkin sudah dijanjikan untuk booking lab.");
         }
 
         $datePrefix = Carbon::now()->format('Ymd');

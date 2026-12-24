@@ -30,7 +30,7 @@
                 <select name="jadwal_id" class="form-select" onchange="this.form.submit()">
                     @forelse($jadwals as $j)
                         <option value="{{ $j->id }}" {{ (request('jadwal_id') ?? $selectedJadwal?->id) == $j->id ? 'selected' : '' }}>
-                            {{ $j->judul }} - {{ \Carbon\Carbon::parse($j->tanggal)->format('d F Y') }} ({{ $j->waktu_mulai }} s/d {{ $j->waktu_selesai }})
+                            {{ $j->judul }} - {{ \Carbon\Carbon::parse($j->tanggal)->translatedFormat('d F Y') }} ({{ $j->waktu_mulai }} s/d {{ $j->waktu_selesai }})
                         </option>
                     @empty
                         <option value="">Belum ada jadwal praktikum dibuat</option>
@@ -52,7 +52,7 @@
             <i class="fas fa-list-check me-2"></i> Rekap Presensi: {{ $selectedJadwal->judul ?? 'Pilih Jadwal' }}
         </h5>
         @if($selectedJadwal)
-            <span class="badge bg-primary px-3 py-2"><i class="fas fa-calendar-day me-1"></i> {{ \Carbon\Carbon::parse($selectedJadwal->tanggal)->format('d M Y') }}</span>
+            <span class="badge bg-primary px-3 py-2"><i class="fas fa-calendar-day me-1"></i> {{ \Carbon\Carbon::parse($selectedJadwal->tanggal)->translatedFormat('d M Y') }}</span>
         @endif
     </div>
     <div class="card-body">

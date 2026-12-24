@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\StatusPengajuan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -74,11 +75,34 @@ class PeminjamanAlat extends Model
     }
 
     /**
-     * Aturan yang sama dengan pengecekan stok saat admin menyetujui.
+     * Stok yang boleh diserahkan sekarang untuk peminjaman ini. Peminjaman biasa tidak boleh
+     * mengambil jatah booking lab; alat dari booking cukup dicek terhadap stok yang ada.
      */
+    public function sisaStok(): int
+    {
+        if (!$this->alat) {
+            return 0;
+        }
+
+        return $this->reservasi_lab_id
+            ? $this->alat->stok_tersedia
+            : $this->alat->stokUntukPeriode(now(), $this->tgl_kembali_rencana);
+    }
+
     public function stokCukup(): bool
     {
-        return $this->alat && $this->alat->stok_tersedia >= $this->jumlah_pinjam;
+        return $this->alat && $this->sisaStok() >= $this->jumlah_pinjam;
+    }
+
+    /**
+     * Kabari siswa/guru peminjam. Peminjam umum tidak punya akun, jadi dilewati.
+     */
+    public function beritahuPeminjam(string $hasil, string $judul, string $catatan = ''): void
+    {
+        $peminjam = $this->peminjam_type === 'guru' ? $this->guru : $this->siswa;
+        $pesan = ($this->alat->nama_alat ?? 'Alat') . " ({$this->jumlah_pinjam} unit)";
+
+        $peminjam?->notify(new StatusPengajuan('peminjaman', $hasil, $judul, $catatan ? "{$pesan}. {$catatan}" : $pesan));
     }
 
     public function getNamaPeminjamAttribute()

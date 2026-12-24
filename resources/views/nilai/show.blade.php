@@ -98,7 +98,7 @@
                             <h6 class="fw-bold text-dark mb-1"><i class="fas fa-file-pdf text-danger me-2"></i> File Laporan Praktikum Siswa</h6>
                             <span class="small text-muted">Status:</span> {!! $nilai->status_laporan_badge !!}
                             @if($nilai->tgl_pengumpulan)
-                                <small class="text-muted ms-2"><i class="fas fa-clock me-1"></i>Dikumpulkan: {{ $nilai->tgl_pengumpulan->format('d M Y H:i') }} WIB</small>
+                                <small class="text-muted ms-2"><i class="fas fa-clock me-1"></i>Dikumpulkan: {{ $nilai->tgl_pengumpulan->translatedFormat('d M Y H:i') }} WIB</small>
                             @endif
                         </div>
                         <div>
@@ -159,7 +159,7 @@
                 <p class="fw-bold text-dark mb-3">{{ $nilai->guru->nama ?? 'Guru Pengampu' }}</p>
 
                 <p class="mb-1 text-muted small">Waktu Penilaian</p>
-                <p class="fw-medium text-dark mb-0">{{ $nilai->created_at->format('d F Y, H:i') }} WIB</p>
+                <p class="fw-medium text-dark mb-0">{{ $nilai->created_at->translatedFormat('d F Y, H:i') }} WIB</p>
             </div>
         </div>
     </div>

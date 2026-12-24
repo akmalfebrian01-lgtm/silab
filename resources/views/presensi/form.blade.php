@@ -12,7 +12,7 @@
         <h2 class="mb-1 text-dark fw-bold">
             <i class="fas fa-user-check text-primary me-2"></i> Form Absensi Praktikum
         </h2>
-        <p class="text-muted mb-0">Sesi: <strong>{{ $jadwal->judul }}</strong> ({{ \Carbon\Carbon::parse($jadwal->tanggal)->format('d F Y') }})</p>
+        <p class="text-muted mb-0">Sesi: <strong>{{ $jadwal->judul }}</strong> ({{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('d F Y') }})</p>
     </div>
     <a href="{{ route($rolePrefix . 'presensi.index', ['jadwal_id' => $jadwal->id]) }}" class="btn btn-secondary btn-sm px-3 rounded-pill shadow-sm">
         <i class="fas fa-arrow-left me-1"></i> Kembali

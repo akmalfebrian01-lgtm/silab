@@ -74,8 +74,10 @@ class PeminjamanAlatController extends Controller
 
         $alat = Alat::findOrFail($request->alat_id);
 
-        if ($alat->stok_tersedia < $request->jumlah_pinjam) {
-            return back()->withInput()->with('error', "Stok alat '{$alat->nama_alat}' tidak mencukupi. Tersedia: {$alat->stok_tersedia}");
+        // Dicatat admin berarti alat langsung keluar, jadi dihitung mulai hari ini
+        $sisa = $alat->stokUntukPeriode(now(), $request->tgl_kembali_rencana);
+        if ($sisa < $request->jumlah_pinjam) {
+            return back()->withInput()->with('error', "Stok alat '{$alat->nama_alat}' tidak mencukupi. Tersedia: {$sisa}. Sebagian stok mungkin sudah dijanjikan untuk booking lab.");
         }
 
         // Generate kode transaksi
@@ -127,8 +129,8 @@ class PeminjamanAlatController extends Controller
             return back()->with('error', 'Alat ini bagian dari booking lab. Setujui lewat Pengajuan Booking.');
         }
 
-        if ($peminjaman->alat->stok_tersedia < $peminjaman->jumlah_pinjam) {
-            return back()->with('error', 'Stok alat tidak mencukupi untuk menyetujui peminjaman ini.');
+        if (!$peminjaman->stokCukup()) {
+            return back()->with('error', "Stok alat tidak mencukupi untuk menyetujui peminjaman ini. Tersedia: {$peminjaman->sisaStok()}. Sebagian stok mungkin sudah dijanjikan untuk booking lab.");
         }
 
         $peminjaman->update([
@@ -136,6 +138,8 @@ class PeminjamanAlatController extends Controller
             'user_id' => Auth::id(),
             'catatan_admin' => $request->catatan_admin ?? $peminjaman->catatan_admin,
         ]);
+
+        $peminjaman->beritahuPeminjam('disetujui', 'Peminjaman alat disetujui', 'Kembalikan paling lambat ' . $peminjaman->tgl_kembali_rencana->translatedFormat('d M Y') . '.');
 
         return back()->with('success', 'Permohonan peminjaman berhasil disetujui & alat diserahkan.');
     }
@@ -180,6 +184,8 @@ class PeminjamanAlatController extends Controller
             'user_id' => Auth::id(),
             'catatan_admin' => $request->catatan_admin,
         ]);
+
+        $peminjaman->beritahuPeminjam('ditolak', 'Peminjaman alat ditolak', 'Alasan: ' . $request->catatan_admin);
 
         return back()->with('success', 'Permohonan peminjaman telah ditolak.');
     }

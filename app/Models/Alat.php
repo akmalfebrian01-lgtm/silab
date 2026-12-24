@@ -59,6 +59,40 @@ class Alat extends Model
         return max(0, $this->jumlah - $terpakai);
     }
 
+    /**
+     * Sisa alat untuk peminjaman biasa pada rentang tanggal tertentu: stok sekarang dikurangi
+     * alat yang dijanjikan ke booking lab. Booking di jam berbeda bisa bergantian memakai alat
+     * yang sama, jadi yang dihitung adalah pemakaian terbanyak pada satu waktu.
+     */
+    public function stokUntukPeriode($mulai, $selesai): int
+    {
+        $mulai = max(Carbon::parse($mulai)->toDateString(), now()->toDateString());
+        $selesai = max(Carbon::parse($selesai)->toDateString(), $mulai);
+
+        $janji = $this->peminjamans()
+            ->with('reservasiLab')
+            ->where('status', 'disetujui')
+            ->whereNotNull('reservasi_lab_id')
+            ->get()
+            ->map(function (PeminjamanAlat $pinjam) {
+                $tanggal = $pinjam->reservasiLab->tanggal->toDateString();
+
+                return [
+                    'jumlah' => $pinjam->jumlah_pinjam,
+                    'tanggal' => $tanggal,
+                    'mulai' => Carbon::parse($tanggal . ' ' . $pinjam->reservasiLab->waktu_mulai),
+                    'selesai' => Carbon::parse($tanggal . ' ' . $pinjam->reservasiLab->waktu_selesai),
+                ];
+            })
+            ->filter(fn($j) => $j['tanggal'] >= $mulai && $j['tanggal'] <= $selesai && $j['selesai']->isFuture());
+
+        $puncak = $janji->map(
+            fn($j) => $janji->filter(fn($k) => $k['mulai'] <= $j['mulai'] && $k['selesai'] > $j['mulai'])->sum('jumlah')
+        )->max() ?? 0;
+
+        return max(0, $this->stok_tersedia - $puncak);
+    }
+
     public function getStokTersediaAttribute()
     {
         $tersedia = $this->jumlah - $this->jumlah_dipinjam;

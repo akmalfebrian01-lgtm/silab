@@ -211,7 +211,7 @@
                     <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
                         <div>
                             <strong class="text-dark d-block">{{ $jadwal->judul }}</strong>
-                            <small class="text-muted"><i class="far fa-clock me-1"></i> {{ \Carbon\Carbon::parse($jadwal->tanggal)->format('d M Y') }} ({{ \Carbon\Carbon::parse($jadwal->waktu_mulai)->format('H:i') }})</small>
+                            <small class="text-muted"><i class="far fa-clock me-1"></i> {{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('d M Y') }} ({{ \Carbon\Carbon::parse($jadwal->waktu_mulai)->format('H:i') }})</small>
                             @if($jadwal->lokasi)
                                 <div class="mt-1">{!! $jadwal->lokasi_badge !!}</div>
                             @endif

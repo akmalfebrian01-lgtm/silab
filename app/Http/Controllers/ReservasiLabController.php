@@ -103,7 +103,7 @@ class ReservasiLabController extends Controller
                     'alat' => $pinjam->alat->nama_alat ?? '-',
                     'jumlah' => $pinjam->jumlah_pinjam,
                     'tanggal' => $pinjam->tgl_pinjam->translatedFormat('d M Y') . ' - ' . $pinjam->tgl_kembali_rencana->translatedFormat('d M Y'),
-                    'stok' => $pinjam->alat->stok_tersedia ?? 0,
+                    'stok' => $pinjam->sisaStok(),
                     'stok_cukup' => $pinjam->stokCukup(),
                     'time_ago' => $pinjam->created_at ? $pinjam->created_at->diffForHumans() : '',
                 ]),
@@ -178,6 +178,8 @@ class ReservasiLabController extends Controller
                 'user_id' => Auth::id(),
             ]);
 
+            $reservasi->beritahuPemohon('disetujui', 'Booking lab disetujui', $reservasi->ringkasan);
+
             ActivityLog::log(
                 'admin',
                 Auth::user()->name ?? 'Admin',
@@ -207,6 +209,7 @@ class ReservasiLabController extends Controller
                 'catatan_admin' => $request->catatan_admin ?: 'Mohon maaf, pengajuan reservasi lab belum dapat disetujui.',
             ]);
             $reservasi->batalkanAlat('Booking lab ditolak: ' . $reservasi->catatan_admin);
+            $reservasi->beritahuPemohon('ditolak', 'Booking lab ditolak', $reservasi->ringkasan . '. Catatan: ' . $reservasi->catatan_admin);
         });
 
         ActivityLog::log(

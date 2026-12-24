@@ -19,6 +19,7 @@ use App\Http\Controllers\SiswaNilaiController;
 use App\Http\Controllers\LaporanKerusakanController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\RekapPemakaianLabController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ReservasiLabController;
 
 Route::get('/', function () {
@@ -73,6 +74,12 @@ Route::middleware('auth:guru')->group(function () {
     Route::get('/guru/reservasi', [ReservasiLabController::class, 'userIndex'])->name('guru.reservasi.index');
     Route::get('/guru/reservasi/create', [ReservasiLabController::class, 'create'])->name('guru.reservasi.create');
     Route::post('/guru/reservasi', [ReservasiLabController::class, 'store'])->name('guru.reservasi.store');
+});
+
+// Lonceng Notifikasi Guru & Siswa
+Route::middleware('auth:guru,siswa')->group(function () {
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/dibaca', [NotifikasiController::class, 'tandaiDibaca'])->name('notifikasi.dibaca');
 });
 
 // Shared Protected Routes (Admin & Guru)

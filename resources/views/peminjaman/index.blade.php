@@ -123,10 +123,10 @@
                             <br>
                             <small class="text-muted">{{ $item->jumlah_pinjam }} Unit</small>
                         </td>
-                        <td>{{ $item->tgl_pinjam->format('d M Y') }}</td>
+                        <td>{{ $item->tgl_pinjam->translatedFormat('d M Y') }}</td>
                         <td>
                             <span class="{{ $item->status === 'terlambat' ? 'text-danger fw-bold' : '' }}">
-                                {{ $item->tgl_kembali_rencana->format('d M Y') }}
+                                {{ $item->tgl_kembali_rencana->translatedFormat('d M Y') }}
                             </span>
                         </td>
                         <td>{!! $item->status_badge !!}</td>

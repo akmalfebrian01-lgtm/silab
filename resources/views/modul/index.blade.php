@@ -52,7 +52,7 @@
                                 <i class="fas fa-download me-1"></i> Lihat File
                             </a>
                         </td>
-                        <td>{{ $modul->created_at->format('d M Y') }}</td>
+                        <td>{{ $modul->created_at->translatedFormat('d M Y') }}</td>
                         <td class="text-center">
                             <a href="{{ route(auth('guru')->check() ? 'guru.modul.edit' : 'modul.edit', $modul->id) }}" class="btn btn-warning btn-sm rounded-pill shadow-sm px-3 text-white">
                                 <i class="fas fa-edit me-1"></i> Edit

@@ -30,7 +30,7 @@
                     </div>
                     <div class="text-end">
                         <span class="text-muted small">Waktu Transaksi</span>
-                        <div class="fw-medium text-dark">{{ $peminjaman->created_at->format('d M Y, H:i') }} WIB</div>
+                        <div class="fw-medium text-dark">{{ $peminjaman->created_at->translatedFormat('d M Y, H:i') }} WIB</div>
                     </div>
                 </div>
 
@@ -59,20 +59,20 @@
                     <div class="col-md-4">
                         <div class="p-3 bg-light rounded-3">
                             <span class="text-muted small d-block">Tanggal Mulai Pinjam</span>
-                            <strong class="text-dark">{{ $peminjaman->tgl_pinjam->format('d F Y') }}</strong>
+                            <strong class="text-dark">{{ $peminjaman->tgl_pinjam->translatedFormat('d F Y') }}</strong>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="p-3 bg-light rounded-3">
                             <span class="text-muted small d-block">Batas Rencana Kembali</span>
-                            <strong class="text-dark">{{ $peminjaman->tgl_kembali_rencana->format('d F Y') }}</strong>
+                            <strong class="text-dark">{{ $peminjaman->tgl_kembali_rencana->translatedFormat('d F Y') }}</strong>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="p-3 bg-light rounded-3">
                             <span class="text-muted small d-block">Tanggal Pengembalian Aktual</span>
                             <strong class="{{ $peminjaman->tgl_kembali_aktual ? 'text-success' : 'text-muted' }}">
-                                {{ $peminjaman->tgl_kembali_aktual ? $peminjaman->tgl_kembali_aktual->format('d M Y, H:i') : 'Belum Dikembalikan' }}
+                                {{ $peminjaman->tgl_kembali_aktual ? $peminjaman->tgl_kembali_aktual->translatedFormat('d M Y, H:i') : 'Belum Dikembalikan' }}
                             </strong>
                         </div>
                     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\StatusPengajuan;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -93,6 +94,20 @@ class ReservasiLab extends Model
             'status' => 'ditolak',
             'catatan_admin' => $catatan,
         ]);
+    }
+
+    /** Contoh: "Laboratorium Kimia, 28 Des 2026, 10:00 - 11:30" */
+    public function getRingkasanAttribute(): string
+    {
+        return $this->lokasi . ', ' . $this->tanggal->translatedFormat('d M Y') . ', '
+            . Carbon::parse($this->waktu_mulai)->format('H:i') . ' - ' . Carbon::parse($this->waktu_selesai)->format('H:i');
+    }
+
+    public function beritahuPemohon(string $hasil, string $judul, string $pesan): void
+    {
+        $pemohon = $this->pemohon_type === 'guru' ? $this->guru : $this->siswa;
+
+        $pemohon?->notify(new StatusPengajuan('reservasi', $hasil, $judul, $pesan));
     }
 
     public function getNamaPemohonAttribute(): string

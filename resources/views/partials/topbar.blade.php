@@ -66,9 +66,9 @@
                                 <div class="small text-secondary mt-1">{{ $pinjam->alat->nama_alat ?? '-' }} &bull; {{ $pinjam->jumlah_pinjam }} unit</div>
                                 <div class="text-muted mt-1" style="font-size: 11px;"><i class="far fa-calendar-alt me-1"></i>{{ $pinjam->tgl_pinjam->translatedFormat('d M Y') }} - {{ $pinjam->tgl_kembali_rencana->translatedFormat('d M Y') }}</div>
                                 @if($pinjam->stokCukup())
-                                    <div class="text-success fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-check-circle me-1"></i>Stok cukup ({{ $pinjam->alat->stok_tersedia }})</div>
+                                    <div class="text-success fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-check-circle me-1"></i>Stok cukup ({{ $pinjam->sisaStok() }})</div>
                                 @else
-                                    <div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Stok kurang ({{ $pinjam->alat->stok_tersedia ?? 0 }})</div>
+                                    <div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Stok kurang ({{ $pinjam->sisaStok() }})</div>
                                 @endif
                             </a>
                         @endforeach
@@ -114,6 +114,21 @@
                     <a href="{{ route('reservasi.index') }}" class="small fw-semibold text-primary text-decoration-none">
                         Kelola Semua Reservasi Lab &rarr;
                     </a>
+                </div>
+            </div>
+        </div>
+        @elseif($currentUser)
+        @php $belumDibaca = $currentUser->unreadNotifications()->count(); @endphp
+        <!-- Lonceng Guru & Siswa: hasil booking lab & peminjaman alat -->
+        <div class="dropdown">
+            <button type="button" id="userNotifBell" class="btn btn-light position-relative rounded-circle border shadow-sm d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;" data-bs-toggle="dropdown" aria-expanded="false" title="Notifikasi">
+                <i class="fas fa-bell text-secondary"></i>
+                <span id="userNotifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {{ $belumDibaca > 0 ? '' : 'd-none' }}" style="font-size: 10px;">{{ $belumDibaca }}</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-0" style="width: 330px; max-width: 90vw; border-radius: 12px; overflow: hidden;">
+                <div class="px-3 py-2 bg-primary bg-opacity-10 border-bottom fw-bold small text-dark"><i class="fas fa-bell text-primary me-1"></i> Notifikasi</div>
+                <div id="userNotifList" style="max-height: 380px; overflow-y: auto;">
+                    @include('partials.notifikasi_list', ['notifikasis' => $currentUser->notifications()->take(10)->get()])
                 </div>
             </div>
         </div>

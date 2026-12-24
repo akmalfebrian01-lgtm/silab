@@ -106,7 +106,7 @@
                                 <td>
                                     {!! $item->status_laporan_badge !!}
                                     @if($item->tgl_pengumpulan)
-                                        <br><small class="text-muted"><i class="fas fa-calendar-alt me-1"></i>{{ $item->tgl_pengumpulan->format('d M H:i') }}</small>
+                                        <br><small class="text-muted"><i class="fas fa-calendar-alt me-1"></i>{{ $item->tgl_pengumpulan->translatedFormat('d M H:i') }}</small>
                                     @endif
                                     @if($item->feedback_guru)
                                         <div class="alert alert-warning py-1 px-2 mb-0 mt-1 small">
@@ -200,7 +200,7 @@
                             <tr>
                                 <td>{{ $index + 1 }}</td>
                                 <td><strong>{{ $item->jadwal->judul ?? 'Sesi Praktikum' }}</strong></td>
-                                <td>{{ $item->tanggal->format('d F Y') }}</td>
+                                <td>{{ $item->tanggal->translatedFormat('d F Y') }}</td>
                                 <td>{!! $item->status_badge !!}</td>
                                 <td><small class="text-muted">{{ $item->catatan ?: '-' }}</small></td>
                             </tr>

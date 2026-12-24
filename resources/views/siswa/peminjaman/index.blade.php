@@ -40,8 +40,8 @@
                         <td class="fw-bold text-primary">{{ $item->kode_peminjaman }}</td>
                         <td>{{ $item->alat->nama_alat ?? 'Alat Dihapus' }}</td>
                         <td>{{ $item->jumlah_pinjam }} Unit</td>
-                        <td>{{ $item->tgl_pinjam->format('d M Y') }}</td>
-                        <td>{{ $item->tgl_kembali_rencana->format('d M Y') }}</td>
+                        <td>{{ $item->tgl_pinjam->translatedFormat('d M Y') }}</td>
+                        <td>{{ $item->tgl_kembali_rencana->translatedFormat('d M Y') }}</td>
                         <td>{!! $item->status_badge !!}</td>
                         <td>
                             @if($item->catatan_admin)
