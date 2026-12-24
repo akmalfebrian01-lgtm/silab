@@ -18,6 +18,12 @@ class Kelas extends Model
         'wali_guru_id',
     ];
 
+    /** Urut 10.1, 10.2, ..., 10.10, 11.1 */
+    public function scopeUrut($query)
+    {
+        return $query->orderBy('tingkat')->orderByRaw('LENGTH(nama_kelas)')->orderBy('nama_kelas');
+    }
+
     public function waliGuru()
     {
         return $this->belongsTo(Guru::class, 'wali_guru_id');
@@ -26,10 +32,5 @@ class Kelas extends Model
     public function siswas()
     {
         return $this->hasMany(Siswa::class, 'kelas', 'nama_kelas');
-    }
-
-    public function kelompoks()
-    {
-        return $this->hasMany(KelompokPraktikum::class, 'kelas_id');
     }
 }

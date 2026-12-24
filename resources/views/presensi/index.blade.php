@@ -30,7 +30,7 @@
                 <select name="jadwal_id" class="form-select" onchange="this.form.submit()">
                     @forelse($jadwals as $j)
                         <option value="{{ $j->id }}" {{ (request('jadwal_id') ?? $selectedJadwal?->id) == $j->id ? 'selected' : '' }}>
-                            {{ $j->judul }} - {{ \Carbon\Carbon::parse($j->tanggal)->translatedFormat('d F Y') }} ({{ $j->waktu_mulai }} s/d {{ $j->waktu_selesai }})
+                            {{ $j->judul }}{{ $j->kelas ? ' (' . $j->kelas->nama_kelas . ')' : '' }} - {{ \Carbon\Carbon::parse($j->tanggal)->translatedFormat('d F Y') }} ({{ $j->waktu_mulai }} s/d {{ $j->waktu_selesai }})
                         </option>
                     @empty
                         <option value="">Belum ada jadwal praktikum dibuat</option>

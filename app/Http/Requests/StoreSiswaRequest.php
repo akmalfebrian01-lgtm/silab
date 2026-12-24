@@ -25,7 +25,7 @@ class StoreSiswaRequest extends FormRequest
             'username' => ['required', 'string', 'max:255', 'unique:siswas'],
             'password' => ['required', 'string', 'min:6'],
             'gender' => ['required', 'in:Laki-laki,Perempuan'],
-            'kelas' => ['required', 'string', 'max:255'],
+            'kelas' => ['required', 'string', 'exists:kelas,nama_kelas'],
             'telepon' => ['required', 'string', 'max:20'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
         ];

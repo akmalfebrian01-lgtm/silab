@@ -29,10 +29,10 @@
                     <!-- Pilih Siswa -->
                     <div class="mb-3">
                         <label class="form-label fw-bold">Pilih Siswa <span class="text-danger">*</span></label>
-                        <select name="siswa_id" class="form-select @error('siswa_id') is-invalid @enderror" required>
+                        <select name="siswa_id" id="siswa_id" class="form-select @error('siswa_id') is-invalid @enderror" required>
                             <option value="">-- Pilih Siswa --</option>
                             @foreach($siswas as $siswa)
-                                <option value="{{ $siswa->id }}" {{ old('siswa_id') == $siswa->id ? 'selected' : '' }}>
+                                <option value="{{ $siswa->id }}" data-kelas="{{ $siswa->kelas }}" {{ old('siswa_id') == $siswa->id ? 'selected' : '' }}>
                                     {{ $siswa->nis ?? '-' }} - {{ $siswa->nama }} ({{ $siswa->kelas ?? 'Kelas N/A' }})
                                 </option>
                             @endforeach
@@ -44,7 +44,7 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Mata Pelajaran <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold">Mata Pelajaran</label>
                             <select name="mata_pelajaran_id" class="form-select @error('mata_pelajaran_id') is-invalid @enderror">
                                 <option value="">-- Pilih Mata Pelajaran --</option>
                                 @foreach($mapels as $mapel)
@@ -56,15 +56,21 @@
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Sesi Jadwal Praktikum</label>
-                            <select name="jadwal_praktikum_id" class="form-select">
-                                <option value="">-- Terkait Sesi Jadwal (Opsional) --</option>
+                            <label class="form-label fw-bold">Sesi Jadwal Praktikum @if($isGuru)<span class="text-danger">*</span>@endif</label>
+                            <select name="jadwal_praktikum_id" id="jadwal_praktikum_id" class="form-select @error('jadwal_praktikum_id') is-invalid @enderror" {{ $isGuru ? 'required' : '' }}>
+                                <option value="">{{ $isGuru ? '-- Pilih Jadwal Anda --' : '-- Terkait Sesi Jadwal (Opsional) --' }}</option>
                                 @foreach($jadwals as $jadwal)
-                                    <option value="{{ $jadwal->id }}" {{ old('jadwal_praktikum_id') == $jadwal->id ? 'selected' : '' }}>
-                                        {{ $jadwal->judul }} ({{ \Carbon\Carbon::parse($jadwal->tanggal)->format('d/m/Y') }})
+                                    <option value="{{ $jadwal->id }}" data-kelas="{{ $jadwal->kelas?->nama_kelas }}" {{ old('jadwal_praktikum_id') == $jadwal->id ? 'selected' : '' }}>
+                                        {{ $jadwal->judul }}{{ $jadwal->kelas ? ' - ' . $jadwal->kelas->nama_kelas : '' }} ({{ \Carbon\Carbon::parse($jadwal->tanggal)->format('d/m/Y') }})
                                     </option>
                                 @endforeach
                             </select>
+                            @error('jadwal_praktikum_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            @if($isGuru && $jadwals->isEmpty())
+                                <small class="text-danger">Belum ada jadwal dengan Anda sebagai guru pengampu. Hubungi admin.</small>
+                            @endif
                         </div>
                     </div>
 
@@ -162,6 +168,21 @@
 
             preview.innerText = akhir.toFixed(2) + ' (Predikat ' + predikat + ')';
         }
+
+        // Setelah jadwal dipilih, tampilkan hanya siswa di kelas jadwal itu
+        const jadwal = document.getElementById('jadwal_praktikum_id');
+        const siswa = document.getElementById('siswa_id');
+
+        function saringSiswa() {
+            const kelas = jadwal.selectedOptions[0]?.dataset.kelas;
+            for (const opsi of siswa.options) {
+                const cocok = !kelas || !opsi.value || opsi.dataset.kelas === kelas;
+                opsi.hidden = opsi.disabled = !cocok;
+                if (!cocok && opsi.selected) siswa.value = '';
+            }
+        }
+        jadwal.addEventListener('change', saringSiswa);
+        saringSiswa();
 
         [pre, ket, lap].forEach(el => el.addEventListener('input', updatePreview));
         updatePreview();

@@ -47,9 +47,13 @@
             <label for="kelas" class="form-label fw-medium text-dark"><i class="fas fa-chalkboard text-secondary me-1"></i> Kelas <span class="text-danger">*</span></label>
             <select class="form-select bg-light @error('kelas') is-invalid @enderror" id="kelas" name="kelas" required>
                 <option value="">-- Pilih Kelas --</option>
-                <option value="X" {{ old('kelas', $siswa->kelas ?? '') == 'X' ? 'selected' : '' }}>X (Sepuluh)</option>
-                <option value="XI" {{ old('kelas', $siswa->kelas ?? '') == 'XI' ? 'selected' : '' }}>XI (Sebelas)</option>
-                <option value="XII" {{ old('kelas', $siswa->kelas ?? '') == 'XII' ? 'selected' : '' }}>XII (Dua Belas)</option>
+                @php $kelasTerpilih = old('kelas', $siswa->kelas ?? ''); @endphp
+                @foreach($kelases as $nama)
+                    <option value="{{ $nama }}" @selected($kelasTerpilih === $nama)>{{ $nama }}</option>
+                @endforeach
+                @if($kelasTerpilih && !$kelases->contains($kelasTerpilih))
+                    <option value="{{ $kelasTerpilih }}" selected>{{ $kelasTerpilih }} (belum ada di Data Kelas)</option>
+                @endif
             </select>
             @error('kelas') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>

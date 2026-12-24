@@ -140,8 +140,8 @@
                 <img src="https://ui-avatars.com/api/?name={{ urlencode($displayName) }}&background=0b86c8&color=fff&rounded=true" alt="User" width="35" class="rounded-circle border">
             </a>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
-                <li><a class="dropdown-item py-2" href="#"><i class="fas fa-user-circle me-2 text-primary"></i> Profil Saya</a></li>
-                <li><a class="dropdown-item py-2" href="#"><i class="fas fa-cog me-2 text-secondary"></i> Pengaturan</a></li>
+                <li><a class="dropdown-item py-2" href="{{ route('profil.edit') }}"><i class="fas fa-user-circle me-2 text-primary"></i> Profil Saya</a></li>
+                <li><a class="dropdown-item py-2" href="{{ route('profil.edit') }}#ganti-password"><i class="fas fa-key me-2 text-secondary"></i> Ganti Password</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
                     <form action="{{ route($logoutRoute) }}" method="POST" class="d-inline">

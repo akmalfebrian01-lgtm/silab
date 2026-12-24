@@ -174,7 +174,7 @@
             <div class="card-body pt-0">
                 <div class="row g-2">
                     <div class="col-6">
-                        <a href="{{ route('guru.presensi.create') }}" class="btn btn-light border w-100 text-start p-3 rounded-3 text-decoration-none h-100">
+                        <a href="{{ route('guru.presensi.index') }}" class="btn btn-light border w-100 text-start p-3 rounded-3 text-decoration-none h-100">
                             <i class="fas fa-clipboard-check text-success fs-4 d-block mb-2"></i>
                             <strong class="d-block text-dark">Isi Presensi</strong>
                             <small class="text-muted">Catat kehadiran siswa</small>

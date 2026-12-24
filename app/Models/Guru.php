@@ -24,6 +24,11 @@ class Guru extends Authenticatable
         'foto',
     ];
 
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
     protected function casts(): array
     {
         return [

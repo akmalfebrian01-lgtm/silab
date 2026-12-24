@@ -11,6 +11,7 @@ use App\Http\Controllers\ModulPembelajaranController;
 use App\Http\Controllers\PeminjamanAlatController;
 use App\Http\Controllers\SiswaPeminjamanController;
 use App\Http\Controllers\GuruPeminjamanController;
+use App\Http\Controllers\KalenderLabController;
 use App\Http\Controllers\KelasController;
 use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\PresensiPraktikumController;
@@ -19,7 +20,9 @@ use App\Http\Controllers\SiswaNilaiController;
 use App\Http\Controllers\LaporanKerusakanController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\RekapPemakaianLabController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ReservasiLabController;
 
 Route::get('/', function () {
@@ -101,6 +104,9 @@ Route::middleware('auth:web,guru')->group(function () {
 // Admin & Dashboard Routes
 Route::middleware('auth:web,guru,siswa')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/kalender-lab', [KalenderLabController::class, 'index'])->name('kalender.index');
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::get('/reservasi/cek-jadwal', [ReservasiLabController::class, 'checkAvailability'])->name('reservasi.cekJadwal');
 });
 
@@ -123,6 +129,9 @@ Route::middleware('auth:web')->group(function () {
 
     // Kelola Jadwal Praktikum (Admin Only)
     Route::resource('jadwal', JadwalPraktikumController::class)->except('show');
+
+    // Manajemen Akun Admin (Admin Only)
+    Route::resource('admin', AdminController::class)->except('show');
 
     // Manajemen Data Guru (Admin Only)
     Route::post('/guru/{guru}/approve', [GuruController::class, 'approve'])->name('guru.approve');

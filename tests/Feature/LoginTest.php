@@ -74,4 +74,41 @@ class LoginTest extends TestCase
         $response->assertRedirect('/siswa/dashboard');
         $this->assertAuthenticated('siswa');
     }
+
+    public static function akunIngatSaya(): array
+    {
+        return ['admin' => ['web', '/dashboard'], 'guru' => ['guru', '/guru/dashboard'], 'siswa' => ['siswa', '/siswa/dashboard']];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('akunIngatSaya')]
+    public function test_ingat_saya_tetap_login_setelah_sesi_habis(string $guard, string $dashboard): void
+    {
+        $umum = ['username' => 'rina', 'password' => 'password', 'gender' => 'Perempuan', 'telepon' => '08'];
+        $akun = match ($guard) {
+            'web' => User::factory()->create(['email' => 'rina', 'name' => 'rina', 'remember_token' => null]),
+            'guru' => Guru::create($umum + ['nama' => 'Rina', 'no_induk' => '1', 'status' => 'PNS']),
+            'siswa' => \App\Models\Siswa::create($umum + ['nama' => 'Rina', 'nis' => '1', 'kelas' => 'X']),
+        };
+        $namaCookie = auth()->guard($guard)->getRecallerName();
+        $sesiBaru = function () {
+            $this->flushSession();
+            $this->app['auth']->forgetGuards();
+        };
+
+        // Tanpa dicentang tidak ada yang disimpan
+        $this->post('/login', ['login_id' => 'rina', 'password' => 'password'])->assertRedirect($dashboard)->assertCookieMissing($namaCookie);
+        $sesiBaru();
+        $this->get($dashboard)->assertRedirect('/login');
+
+        $cookie = $this->post('/login', ['login_id' => 'rina', 'password' => 'password', 'remember' => 'on'])
+            ->assertRedirect($dashboard)->getCookie($namaCookie)->getValue();
+        $sesiBaru();
+        $this->withCookie($namaCookie, $cookie)->get($dashboard)->assertOk();
+        $this->assertAuthenticatedAs($akun, $guard);
+
+        // Setelah logout, cookie lama tidak berlaku lagi
+        $this->post('/logout');
+        $sesiBaru();
+        $this->withCookie($namaCookie, $cookie)->get($dashboard)->assertRedirect('/login');
+    }
 }

@@ -27,12 +27,7 @@ class GuruDashboardController extends Controller
         $moduls = ModulPembelajaran::latest()->take(5)->get();
 
         $laporanMenunggu = NilaiPraktikum::with(['siswa', 'jadwalPraktikum'])
-            ->where(function($q) use ($guruId) {
-                $q->where('guru_id', $guruId)
-                  ->orWhereHas('jadwalPraktikum', function ($q2) use ($guruId) {
-                      $q2->where('guru_id', $guruId);
-                  });
-            })
+            ->yangDikelola()
             ->where('status_laporan', 'menunggu_koreksi')
             ->latest('tgl_pengumpulan')
             ->take(5)
@@ -47,10 +42,7 @@ class GuruDashboardController extends Controller
         $stats = [
             'jadwal' => JadwalPraktikum::where('guru_id', $guruId)->count(),
             'modul' => ModulPembelajaran::count(),
-            'laporan_menunggu' => NilaiPraktikum::where(function($q) use ($guruId) {
-                $q->where('guru_id', $guruId)
-                  ->orWhereHas('jadwalPraktikum', fn($q2) => $q2->where('guru_id', $guruId));
-            })->where('status_laporan', 'menunggu_koreksi')->count(),
+            'laporan_menunggu' => NilaiPraktikum::yangDikelola()->where('status_laporan', 'menunggu_koreksi')->count(),
             'pinjaman_aktif' => PeminjamanAlat::where('guru_id', $guruId)->whereIn('status', ['dipinjam', 'terlambat'])->count(),
         ];
 
@@ -70,10 +62,7 @@ class GuruDashboardController extends Controller
             });
 
         // Status Pengumpulan Laporan Siswa
-        $queryNilai = NilaiPraktikum::where(function($q) use ($guruId) {
-            $q->where('guru_id', $guruId)
-              ->orWhereHas('jadwalPraktikum', fn($q2) => $q2->where('guru_id', $guruId));
-        });
+        $queryNilai = NilaiPraktikum::yangDikelola();
         $chartStatusLaporan = [
             'dinilai' => (clone $queryNilai)->where('status_laporan', 'selesai')->count(),
             'dikumpulkan' => (clone $queryNilai)->where('status_laporan', 'menunggu_koreksi')->count(),

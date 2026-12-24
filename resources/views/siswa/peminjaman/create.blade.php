@@ -65,7 +65,7 @@
                     <!-- Keperluan -->
                     <div class="mb-4">
                         <label class="form-label fw-bold">Keperluan / Praktikum Mata Pelajaran <span class="text-danger">*</span></label>
-                        <textarea name="keperluan" rows="3" class="form-control @error('keperluan') is-invalid @enderror" placeholder="Contoh: Praktikum Kimia larutan asam basa kelas XII IPA..." required>{{ old('keperluan') }}</textarea>
+                        <textarea name="keperluan" rows="3" class="form-control @error('keperluan') is-invalid @enderror" placeholder="Contoh: Praktikum Kimia larutan asam basa kelas 12.1..." required>{{ old('keperluan') }}</textarea>
                         @error('keperluan')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

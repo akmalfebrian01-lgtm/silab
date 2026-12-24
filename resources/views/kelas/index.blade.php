@@ -26,7 +26,6 @@
                         <th width="5%">#</th>
                         <th>Nama Kelas</th>
                         <th>Tingkat</th>
-                        <th>Jurusan</th>
                         <th>Wali Kelas</th>
                         <th>Jumlah Siswa</th>
                         <th width="15%" class="text-center">Aksi</th>
@@ -38,7 +37,6 @@
                         <td>{{ $index + 1 }}</td>
                         <td class="fw-bold text-primary">{{ $kelas->nama_kelas }}</td>
                         <td>Kelas {{ $kelas->tingkat }}</td>
-                        <td><span class="badge bg-light text-dark border">{{ $kelas->jurusan }}</span></td>
                         <td>{{ $kelas->waliGuru->nama ?? '-' }}</td>
                         <td>
                             <span class="badge bg-info text-dark">{{ $kelas->siswas_count ?? 0 }} Siswa</span>
@@ -58,7 +56,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="text-center py-4 text-muted">Belum ada data kelas.</td>
+                        <td colspan="6" class="text-center py-4 text-muted">Belum ada data kelas.</td>
                     </tr>
                     @endforelse
                 </tbody>

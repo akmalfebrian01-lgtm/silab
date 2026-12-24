@@ -14,6 +14,7 @@ class Siswa extends Authenticatable
     
     protected $hidden = [
         'password',
+        'remember_token',
     ];
 
     protected function casts(): array
@@ -36,11 +37,6 @@ class Siswa extends Authenticatable
     public function presensis()
     {
         return $this->hasMany(PresensiPraktikum::class, 'siswa_id');
-    }
-
-    public function kelompoks()
-    {
-        return $this->belongsToMany(KelompokPraktikum::class, 'kelompok_siswa', 'siswa_id', 'kelompok_praktikum_id');
     }
 
     public function getKelasModelAttribute()

@@ -12,7 +12,7 @@
         <h2 class="mb-1 text-dark fw-bold">
             <i class="fas fa-user-check text-primary me-2"></i> Form Absensi Praktikum
         </h2>
-        <p class="text-muted mb-0">Sesi: <strong>{{ $jadwal->judul }}</strong> ({{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('d F Y') }})</p>
+        <p class="text-muted mb-0">Sesi: <strong>{{ $jadwal->judul }}</strong> ({{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('d F Y') }}){{ $jadwal->kelas ? ', kelas ' . $jadwal->kelas->nama_kelas : '' }}</p>
     </div>
     <a href="{{ route($rolePrefix . 'presensi.index', ['jadwal_id' => $jadwal->id]) }}" class="btn btn-secondary btn-sm px-3 rounded-pill shadow-sm">
         <i class="fas fa-arrow-left me-1"></i> Kembali
@@ -25,12 +25,10 @@
             @csrf
             <input type="hidden" name="jadwal_praktikum_id" value="{{ $jadwal->id }}">
 
-            <div class="row mb-4">
-                <div class="col-md-4">
-                    <label class="form-label fw-bold">Tanggal Praktikum <span class="text-danger">*</span></label>
-                    <input type="date" name="tanggal" class="form-control" value="{{ $jadwal->tanggal ?? date('Y-m-d') }}" required>
-                </div>
-            </div>
+            @error('presensi.*') <div class="alert alert-danger">{{ $message }}</div> @enderror
+            @unless($jadwal->kelas)
+                <div class="alert alert-info">Jadwal ini tidak punya kelas, jadi semua siswa ditampilkan. Pilih status hanya untuk siswa yang ikut.</div>
+            @endunless
 
             <div class="table-responsive mb-4">
                 <table class="table table-hover align-middle">
@@ -44,7 +42,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($siswas as $index => $siswa)
+                        @forelse($siswas as $index => $siswa)
                         <tr>
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $siswa->nis ?? '-' }}</td>
@@ -54,30 +52,23 @@
                                 <small class="text-muted">{{ $siswa->kelas ?? '-' }}</small>
                             </td>
                             <td>
+                                @php $terpilih = old("presensi.{$siswa->id}.status", $tersimpan->get($siswa->id)?->status ?? $statusAwal); @endphp
                                 <div class="d-flex gap-2">
+                                    @foreach(['Hadir' => 'success', 'Izin' => 'info', 'Sakit' => 'warning', 'Alpa' => 'danger'] as $status => $warna)
                                     <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="presensi[{{ $siswa->id }}][status]" id="hadir_{{ $siswa->id }}" value="Hadir" checked>
-                                        <label class="form-check-label text-success fw-bold" for="hadir_{{ $siswa->id }}">Hadir</label>
+                                        <input class="form-check-input" type="radio" name="presensi[{{ $siswa->id }}][status]" id="{{ strtolower($status) }}_{{ $siswa->id }}" value="{{ $status }}" @checked($terpilih === $status)>
+                                        <label class="form-check-label text-{{ $warna }} fw-bold" for="{{ strtolower($status) }}_{{ $siswa->id }}">{{ $status }}</label>
                                     </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="presensi[{{ $siswa->id }}][status]" id="izin_{{ $siswa->id }}" value="Izin">
-                                        <label class="form-check-label text-info fw-bold" for="izin_{{ $siswa->id }}">Izin</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="presensi[{{ $siswa->id }}][status]" id="sakit_{{ $siswa->id }}" value="Sakit">
-                                        <label class="form-check-label text-warning fw-bold" for="sakit_{{ $siswa->id }}">Sakit</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="presensi[{{ $siswa->id }}][status]" id="alpa_{{ $siswa->id }}" value="Alpa">
-                                        <label class="form-check-label text-danger fw-bold" for="alpa_{{ $siswa->id }}">Alpa</label>
-                                    </div>
+                                    @endforeach
                                 </div>
                             </td>
                             <td>
-                                <input type="text" name="presensi[{{ $siswa->id }}][catatan]" class="form-control form-control-sm" placeholder="Catatan (opsional)...">
+                                <input type="text" name="presensi[{{ $siswa->id }}][catatan]" class="form-control form-control-sm" value="{{ old("presensi.{$siswa->id}.catatan", $tersimpan->get($siswa->id)?->catatan) }}" placeholder="Catatan (opsional)...">
                             </td>
                         </tr>
-                        @endforeach
+                        @empty
+                        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada siswa di kelas ini. Isi kelasnya lewat Data Siswa.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

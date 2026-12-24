@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class JadwalPraktikum extends Model
 {
@@ -58,6 +59,28 @@ class JadwalPraktikum extends Model
                 $reservasi->beritahuPemohon('ditolak', 'Booking lab dibatalkan', $reservasi->ringkasan . '. Jadwalnya dihapus oleh admin.');
             }
         });
+    }
+
+    /**
+     * Guru hanya mengelola jadwal yang diampunya; admin semuanya.
+     */
+    public function scopeYangDikelola($query)
+    {
+        return $query->when(
+            Auth::guard('guru')->check(),
+            fn($q) => $q->where($this->qualifyColumn('guru_id'), Auth::guard('guru')->id())
+        );
+    }
+
+    /**
+     * Siswa di kelas jadwal ini, ditambah yang presensinya sudah pernah dicatat.
+     * Jadwal tanpa kelas (misalnya dari booking) terbuka untuk semua siswa.
+     */
+    public function pesertaSiswa()
+    {
+        return Siswa::query()->when($this->kelas, fn($q) => $q->where(fn($w) => $w
+            ->where('kelas', $this->kelas->nama_kelas)
+            ->orWhereIn('id', $this->presensiPraktikums()->select('siswa_id'))));
     }
 
     public function reservasiLabs()

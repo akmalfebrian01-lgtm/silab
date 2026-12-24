@@ -63,6 +63,9 @@
                             @if($jadwal->guru)
                                 <div class="small text-muted fw-normal"><i class="fas fa-chalkboard-teacher me-1"></i>{{ $jadwal->guru->nama }}</div>
                             @endif
+                            @if($jadwal->kelas)
+                                <div class="small text-muted fw-normal"><i class="fas fa-door-open me-1"></i>Kelas {{ $jadwal->kelas->nama_kelas }}</div>
+                            @endif
                         </td>
                         <td>{!! $jadwal->lokasi_badge !!}</td>
                         <td>{{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('l, d F Y') }}</td>

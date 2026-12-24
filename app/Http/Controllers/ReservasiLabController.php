@@ -243,7 +243,7 @@ class ReservasiLabController extends Controller
     /**
      * Guru / Siswa: Show booking creation form.
      */
-    public function create()
+    public function create(Request $request)
     {
         $isGuru = Auth::guard('guru')->check();
         $routePrefix = $isGuru ? 'guru' : 'siswa';
@@ -251,7 +251,9 @@ class ReservasiLabController extends Controller
 
         $alats = Alat::where('kondisi', 'Bagus')->where('jumlah', '>', 0)->orderBy('nama_alat')->get();
 
-        return view('reservasi.create', compact('routePrefix', 'labOptions', 'alats'));
+        $isian = KalenderLabController::isianAwal($request);
+
+        return view('reservasi.create', compact('routePrefix', 'labOptions', 'alats', 'isian'));
     }
 
     /**

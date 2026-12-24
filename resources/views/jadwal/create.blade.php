@@ -33,9 +33,9 @@
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="fas fa-flask text-primary"></i></span>
                         <select id="jadwalLokasiInput" name="lokasi" class="form-select border-start-0 bg-light @error('lokasi') is-invalid @enderror" required>
-                            <option value="" disabled {{ old('lokasi') ? '' : 'selected' }}>-- Pilih Laboratorium --</option>
+                            <option value="" disabled {{ old('lokasi', $isian['lokasi'] ?? null) ? '' : 'selected' }}>-- Pilih Laboratorium --</option>
                             @foreach($labOptions as $value => $label)
-                                <option value="{{ $value }}" {{ old('lokasi') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                <option value="{{ $value }}" {{ old('lokasi', $isian['lokasi'] ?? null) === $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -48,7 +48,7 @@
                     <label class="form-label fw-bold text-secondary">Tanggal <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="fas fa-calendar-alt text-primary"></i></span>
-                        <input id="jadwalTanggalInput" type="date" name="tanggal" class="form-control border-start-0 bg-light @error('tanggal') is-invalid @enderror" value="{{ old('tanggal') }}" required>
+                        <input id="jadwalTanggalInput" type="date" name="tanggal" class="form-control border-start-0 bg-light @error('tanggal') is-invalid @enderror" value="{{ old('tanggal', $isian['tanggal'] ?? null) }}" required>
                     </div>
                     @error('tanggal') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                 </div>
@@ -56,7 +56,7 @@
                     <label class="form-label fw-bold text-secondary">Waktu Mulai <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="fas fa-clock text-primary"></i></span>
-                        <input type="time" name="waktu_mulai" class="form-control border-start-0 bg-light @error('waktu_mulai') is-invalid @enderror" value="{{ old('waktu_mulai') }}" required>
+                        <input type="time" name="waktu_mulai" class="form-control border-start-0 bg-light @error('waktu_mulai') is-invalid @enderror" value="{{ old('waktu_mulai', $isian['waktu_mulai'] ?? null) }}" required>
                     </div>
                     @error('waktu_mulai') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                 </div>
@@ -64,10 +64,25 @@
                     <label class="form-label fw-bold text-secondary">Waktu Selesai <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="fas fa-clock text-primary"></i></span>
-                        <input type="time" name="waktu_selesai" class="form-control border-start-0 bg-light @error('waktu_selesai') is-invalid @enderror" value="{{ old('waktu_selesai') }}" required>
+                        <input type="time" name="waktu_selesai" class="form-control border-start-0 bg-light @error('waktu_selesai') is-invalid @enderror" value="{{ old('waktu_selesai', $isian['waktu_selesai'] ?? null) }}" required>
                     </div>
                     @error('waktu_selesai') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                 </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold text-secondary">Kelas</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-door-open text-primary"></i></span>
+                    <select name="kelas_id" class="form-select border-start-0 bg-light @error('kelas_id') is-invalid @enderror">
+                        <option value="">-- Tanpa kelas tertentu --</option>
+                        @foreach($kelases as $kelas)
+                            <option value="{{ $kelas->id }}" {{ (string) old('kelas_id') === (string) $kelas->id ? 'selected' : '' }}>{{ $kelas->nama_kelas }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <small class="text-muted">Presensi dan nilai hanya menampilkan siswa di kelas ini.</small>
+                @error('kelas_id') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
             </div>
 
             <div class="mb-3">

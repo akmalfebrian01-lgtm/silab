@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Guru;
 use App\Models\JadwalPraktikum;
+use App\Models\Kelas;
 use App\Models\ReservasiLab;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,15 +19,16 @@ class JadwalPraktikumController extends Controller
 
     public function index()
     {
-        $jadwals = JadwalPraktikum::with('guru')->latest()->get();
+        $jadwals = JadwalPraktikum::with(['guru', 'kelas'])->latest()->get();
         return view('jadwal.index', compact('jadwals'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $labOptions = self::LAB_OPTIONS;
         $gurus = Guru::where('status_akun', 'disetujui')->orderBy('nama')->get();
-        return view('jadwal.create', compact('labOptions', 'gurus'));
+        $isian = KalenderLabController::isianAwal($request);
+        return view('jadwal.create', compact('labOptions', 'gurus', 'isian') + ['kelases' => Kelas::urut()->get()]);
     }
 
     public function store(Request $request)
@@ -39,6 +41,7 @@ class JadwalPraktikumController extends Controller
             'waktu_selesai' => 'required|after:waktu_mulai',
             'deskripsi' => 'nullable|string',
             'guru_id' => 'nullable|integer|exists:guru,id',
+            'kelas_id' => 'nullable|integer|exists:kelas,id',
         ], [
             'waktu_selesai.after' => 'Waktu selesai harus lebih besar dari waktu mulai.',
         ]);
@@ -64,7 +67,7 @@ class JadwalPraktikumController extends Controller
     {
         $labOptions = self::LAB_OPTIONS;
         $gurus = Guru::where('status_akun', 'disetujui')->orderBy('nama')->get();
-        return view('jadwal.edit', compact('jadwal', 'labOptions', 'gurus'));
+        return view('jadwal.edit', compact('jadwal', 'labOptions', 'gurus') + ['kelases' => Kelas::urut()->get()]);
     }
 
     public function update(Request $request, JadwalPraktikum $jadwal)
@@ -77,6 +80,7 @@ class JadwalPraktikumController extends Controller
             'waktu_selesai' => 'required|after:waktu_mulai',
             'deskripsi' => 'nullable|string',
             'guru_id' => 'nullable|integer|exists:guru,id',
+            'kelas_id' => 'nullable|integer|exists:kelas,id',
         ], [
             'waktu_selesai.after' => 'Waktu selesai harus lebih besar dari waktu mulai.',
         ]);

@@ -23,7 +23,7 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Nama Kelas <span class="text-danger">*</span></label>
-                        <input type="text" name="nama_kelas" class="form-control @error('nama_kelas') is-invalid @enderror" value="{{ old('nama_kelas') }}" placeholder="Contoh: X MIPA 1, XI TKJ 2" required>
+                        <input type="text" name="nama_kelas" class="form-control @error('nama_kelas') is-invalid @enderror" value="{{ old('nama_kelas') }}" placeholder="Contoh: 10.1" required>
                         @error('nama_kelas')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -38,14 +38,6 @@
                                 <option value="12" {{ old('tingkat') == '12' ? 'selected' : '' }}>Kelas 12 (XII)</option>
                             </select>
                             @error('tingkat')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Jurusan / Peminatan <span class="text-danger">*</span></label>
-                            <input type="text" name="jurusan" class="form-control @error('jurusan') is-invalid @enderror" value="{{ old('jurusan', 'MIPA') }}" placeholder="Contoh: MIPA, IPS, TKJ, Farmasi" required>
-                            @error('jurusan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>

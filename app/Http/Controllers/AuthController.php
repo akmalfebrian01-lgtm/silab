@@ -107,7 +107,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
-        return view('auth.register');
+        return view('auth.register', ['kelases' => \App\Models\Kelas::urut()->pluck('nama_kelas')]);
     }
 
     /**
@@ -131,7 +131,7 @@ class AuthController extends Controller
         } else {
             $rules['username'] .= '|unique:siswas';
             $rules['nis'] = 'required|string|max:50|unique:siswas';
-            $rules['kelas'] = 'required|string|max:50';
+            $rules['kelas'] = 'required|string|exists:kelas,nama_kelas';
         }
 
         $request->validate($rules);

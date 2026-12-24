@@ -25,7 +25,8 @@ class UpdateSiswaRequest extends FormRequest
             'username' => ['required', 'string', 'max:255', 'unique:siswas,username,' . $this->siswa->id],
             'password' => ['nullable', 'string', 'min:6'],
             'gender' => ['required', 'in:Laki-laki,Perempuan'],
-            'kelas' => ['required', 'string', 'max:255'],
+            // Kelas lama yang belum ada di Data Kelas boleh dipertahankan
+            'kelas' => ['required', 'string', $this->kelas === $this->siswa->kelas ? 'max:255' : 'exists:kelas,nama_kelas'],
             'telepon' => ['required', 'string', 'max:20'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
         ];

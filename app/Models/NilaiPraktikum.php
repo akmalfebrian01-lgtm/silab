@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class NilaiPraktikum extends Model
 {
@@ -46,6 +47,21 @@ class NilaiPraktikum extends Model
             'selesai' => '<span class="badge bg-success"><i class="fas fa-check-double me-1"></i> Selesai Dinilai</span>',
             default => '<span class="badge bg-secondary">' . ucfirst($this->status_laporan) . '</span>',
         };
+    }
+
+    /**
+     * Guru hanya mengelola nilai pada jadwal yang diampunya. Nilai yang jadwalnya tidak punya
+     * pengampu dikelola guru yang menginputnya. Admin mengelola semuanya.
+     */
+    public function scopeYangDikelola($query)
+    {
+        $guruId = Auth::guard('guru')->id();
+
+        return $query->when($guruId, fn($q) => $q->where(fn($w) => $w
+            ->whereHas('jadwal', fn($j) => $j->where('guru_id', $guruId))
+            ->orWhere(fn($o) => $o
+                ->where('guru_id', $guruId)
+                ->whereDoesntHave('jadwal', fn($j) => $j->whereNotNull('guru_id')))));
     }
 
     public function siswa()

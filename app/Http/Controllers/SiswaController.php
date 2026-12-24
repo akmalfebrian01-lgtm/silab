@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kelas;
 use App\Models\Siswa;
 use App\Http\Requests\StoreSiswaRequest;
 use App\Http\Requests\UpdateSiswaRequest;
@@ -24,7 +25,7 @@ class SiswaController extends Controller
      */
     public function create()
     {
-        return view('siswa.create');
+        return view('siswa.create', ['kelases' => Kelas::urut()->pluck('nama_kelas')]);
     }
 
     /**
@@ -59,7 +60,7 @@ class SiswaController extends Controller
      */
     public function edit(Siswa $siswa)
     {
-        return view('siswa.edit', compact('siswa'));
+        return view('siswa.edit', ['siswa' => $siswa, 'kelases' => Kelas::urut()->pluck('nama_kelas')]);
     }
 
     /**

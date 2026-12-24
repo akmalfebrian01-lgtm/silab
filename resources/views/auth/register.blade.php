@@ -149,7 +149,12 @@
                         <label for="kelas" class="form-label text-muted">Kelas</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-building"></i></span>
-                            <input type="text" class="form-control @error('kelas') is-invalid @enderror" id="kelas" name="kelas" value="{{ old('kelas') }}" placeholder="Contoh: X IPA 1">
+                            <select class="form-select @error('kelas') is-invalid @enderror" id="kelas" name="kelas">
+                                <option value="">{{ $kelases->isEmpty() ? 'Belum ada kelas, hubungi admin' : 'Pilih kelas...' }}</option>
+                                @foreach($kelases as $nama)
+                                    <option value="{{ $nama }}" @selected(old('kelas') === $nama)>{{ $nama }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         @error('kelas')
                             <div class="text-danger small mt-1">{{ $message }}</div>

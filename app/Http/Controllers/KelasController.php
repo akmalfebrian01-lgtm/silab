@@ -6,12 +6,13 @@ use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\Siswa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class KelasController extends Controller
 {
     public function index()
     {
-        $kelases = Kelas::with('waliGuru')->withCount('siswas')->latest()->paginate(10);
+        $kelases = Kelas::with('waliGuru')->withCount('siswas')->urut()->paginate(10);
         return view('kelas.index', compact('kelases'));
     }
 
@@ -23,14 +24,14 @@ class KelasController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'nama_kelas' => 'required|string|max:50|unique:kelas,nama_kelas',
-            'tingkat' => 'required|string|max:10',
-            'jurusan' => 'required|string|max:50',
+            'tingkat' => 'required|in:10,11,12',
             'wali_guru_id' => 'nullable|exists:guru,id',
         ]);
 
-        Kelas::create($request->all());
+        // Sekolah ini tidak memakai jurusan
+        Kelas::create($data + ['jurusan' => 'Umum']);
 
         return redirect()->route('kelas.index')->with('success', 'Data Kelas berhasil ditambahkan.');
     }
@@ -46,14 +47,19 @@ class KelasController extends Controller
     {
         $kelas = Kelas::findOrFail($id);
 
-        $request->validate([
+        $data = $request->validate([
             'nama_kelas' => 'required|string|max:50|unique:kelas,nama_kelas,' . $id,
-            'tingkat' => 'required|string|max:10',
-            'jurusan' => 'required|string|max:50',
+            'tingkat' => 'required|in:10,11,12',
             'wali_guru_id' => 'nullable|exists:guru,id',
         ]);
 
-        $kelas->update($request->all());
+        DB::transaction(function () use ($kelas, $data) {
+            $namaLama = $kelas->nama_kelas;
+            $kelas->update($data);
+
+            // Siswa terhubung lewat nama kelas, jadi ikut diganti
+            Siswa::where('kelas', $namaLama)->update(['kelas' => $kelas->nama_kelas]);
+        });
 
         return redirect()->route('kelas.index')->with('success', 'Data Kelas berhasil diperbarui.');
     }
