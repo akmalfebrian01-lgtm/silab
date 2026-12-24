@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Guru;
 use App\Models\JadwalPraktikum;
 use App\Models\ReservasiLab;
 use Illuminate\Http\Request;
@@ -17,14 +18,15 @@ class JadwalPraktikumController extends Controller
 
     public function index()
     {
-        $jadwals = JadwalPraktikum::latest()->get();
+        $jadwals = JadwalPraktikum::with('guru')->latest()->get();
         return view('jadwal.index', compact('jadwals'));
     }
 
     public function create()
     {
         $labOptions = self::LAB_OPTIONS;
-        return view('jadwal.create', compact('labOptions'));
+        $gurus = Guru::where('status_akun', 'disetujui')->orderBy('nama')->get();
+        return view('jadwal.create', compact('labOptions', 'gurus'));
     }
 
     public function store(Request $request)
@@ -36,6 +38,7 @@ class JadwalPraktikumController extends Controller
             'waktu_mulai' => 'required',
             'waktu_selesai' => 'required|after:waktu_mulai',
             'deskripsi' => 'nullable|string',
+            'guru_id' => 'nullable|integer|exists:guru,id',
         ], [
             'waktu_selesai.after' => 'Waktu selesai harus lebih besar dari waktu mulai.',
         ]);
@@ -60,7 +63,8 @@ class JadwalPraktikumController extends Controller
     public function edit(JadwalPraktikum $jadwal)
     {
         $labOptions = self::LAB_OPTIONS;
-        return view('jadwal.edit', compact('jadwal', 'labOptions'));
+        $gurus = Guru::where('status_akun', 'disetujui')->orderBy('nama')->get();
+        return view('jadwal.edit', compact('jadwal', 'labOptions', 'gurus'));
     }
 
     public function update(Request $request, JadwalPraktikum $jadwal)
@@ -72,6 +76,7 @@ class JadwalPraktikumController extends Controller
             'waktu_mulai' => 'required',
             'waktu_selesai' => 'required|after:waktu_mulai',
             'deskripsi' => 'nullable|string',
+            'guru_id' => 'nullable|integer|exists:guru,id',
         ], [
             'waktu_selesai.after' => 'Waktu selesai harus lebih besar dari waktu mulai.',
         ]);

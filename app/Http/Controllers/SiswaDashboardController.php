@@ -48,7 +48,7 @@ class SiswaDashboardController extends Controller
         $stats = [
             'total_laporan' => NilaiPraktikum::where('siswa_id', $siswaId)->count(),
             'laporan_dinilai' => NilaiPraktikum::where('siswa_id', $siswaId)->where('status_laporan', 'selesai')->count(),
-            'pinjaman_aktif' => PeminjamanAlat::where('siswa_id', $siswaId)->whereIn('status', ['dipinjam', 'menunggu'])->count(),
+            'pinjaman_aktif' => PeminjamanAlat::where('siswa_id', $siswaId)->whereIn('status', ['dipinjam', 'menunggu', 'disetujui'])->count(),
             'pinjaman_terlambat' => $pinjamanTerlambat,
             'revisi_count' => $revisiCount,
         ];

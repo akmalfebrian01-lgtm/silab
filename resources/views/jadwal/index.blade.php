@@ -58,7 +58,12 @@
                     @forelse($jadwals as $jadwal)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-                        <td class="fw-medium">{{ $jadwal->judul }}</td>
+                        <td class="fw-medium">
+                            {{ $jadwal->judul }}
+                            @if($jadwal->guru)
+                                <div class="small text-muted fw-normal"><i class="fas fa-chalkboard-teacher me-1"></i>{{ $jadwal->guru->nama }}</div>
+                            @endif
+                        </td>
                         <td>{!! $jadwal->lokasi_badge !!}</td>
                         <td>{{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('l, d F Y') }}</td>
                         <td>{{ \Carbon\Carbon::parse($jadwal->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($jadwal->waktu_selesai)->format('H:i') }}</td>

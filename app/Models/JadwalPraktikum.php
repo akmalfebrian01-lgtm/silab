@@ -29,11 +29,19 @@ class JadwalPraktikum extends Model
                     'waktu_mulai' => $jadwal->waktu_mulai,
                     'waktu_selesai' => $jadwal->waktu_selesai,
                 ]);
+
+                PeminjamanAlat::whereIn('reservasi_lab_id', $jadwal->reservasiLabs()->pluck('id'))
+                    ->whereIn('status', ['menunggu', 'disetujui'])
+                    ->update([
+                        'tgl_pinjam' => $jadwal->tanggal->format('Y-m-d'),
+                        'tgl_kembali_rencana' => $jadwal->tanggal->format('Y-m-d'),
+                    ]);
             }
         });
 
         // Harus sebelum delete: setelahnya foreign key di reservasi_labs sudah menjadi null
         static::deleting(function (JadwalPraktikum $jadwal) {
+            $jadwal->reservasiLabs->each->batalkanAlat('Dibatalkan karena jadwal praktikumnya telah dihapus.');
             $jadwal->reservasiLabs()->update([
                 'status' => 'dibatalkan',
                 'catatan_admin' => 'Booking dibatalkan karena jadwal praktikumnya telah dihapus.',

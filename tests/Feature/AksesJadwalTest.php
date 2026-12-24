@@ -73,8 +73,8 @@ class AksesJadwalTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']), 'web');
         $this->get('/jadwal')->assertOk()->assertSeeInOrder([
-            'Jadwal &amp; Booking Lab', 'id="sidebarJadwalBadge"',
-            'Pengajuan Booking', 'id="sidebarReservasiBadge"', 'Data Jadwal', 'Tambah Jadwal', 'Modul Pembelajaran',
+            'Jadwal &amp; Booking', 'id="sidebarJadwalBadge"',
+            'Pengajuan', 'id="sidebarReservasiBadge"', 'Data Jadwal', 'Tambah Jadwal', 'Modul Pembelajaran',
         ], false)->assertDontSee('Jadwal Laboratorium');
         $this->post('/logout');
 

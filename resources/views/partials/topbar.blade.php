@@ -91,6 +91,12 @@
                             <div class="text-muted mt-1" style="font-size: 11px;">
                                 <i class="far fa-calendar-alt me-1"></i>{{ $rsv->tanggal->translatedFormat('d M Y') }} &bull; {{ \Carbon\Carbon::parse($rsv->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($rsv->waktu_selesai)->format('H:i') }}
                             </div>
+                            @if($rsv->daftar_alat)
+                                <div class="small text-secondary mt-1"><i class="fas fa-toolbox me-1"></i>{{ $rsv->daftar_alat }}</div>
+                                @if($rsv->alatKurang())
+                                    <div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Stok alat kurang</div>
+                                @endif
+                            @endif
                             @if($rsv->bentrokJadwal())
                                 <div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Bentrok dengan jadwal lain</div>
                             @else

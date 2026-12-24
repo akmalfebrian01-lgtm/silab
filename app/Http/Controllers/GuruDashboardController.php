@@ -39,7 +39,7 @@ class GuruDashboardController extends Controller
             ->get();
 
         $pinjamanSaya = PeminjamanAlat::where('guru_id', $guruId)
-            ->whereIn('status', ['dipinjam', 'menunggu', 'terlambat'])
+            ->whereIn('status', ['dipinjam', 'menunggu', 'disetujui', 'terlambat'])
             ->latest()
             ->take(5)
             ->get();

@@ -71,6 +71,21 @@
                 </div>
             </div>
 
+            <div class="mb-3">
+                <label class="form-label fw-bold text-secondary">Guru Pengampu</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-chalkboard-teacher text-primary"></i></span>
+                    <select name="guru_id" class="form-select border-start-0 bg-light @error('guru_id') is-invalid @enderror">
+                        <option value="">-- Tanpa guru pengampu --</option>
+                        @foreach($gurus as $guru)
+                            <option value="{{ $guru->id }}" {{ (string) old('guru_id', $jadwal->guru_id) === (string) $guru->id ? 'selected' : '' }}>{{ $guru->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <small class="text-muted">Jadwal akan muncul di dashboard guru yang dipilih.</small>
+                @error('guru_id') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+            </div>
+
             <div class="mb-4">
                 <label class="form-label fw-bold text-secondary">Deskripsi Singkat</label>
                 <textarea name="deskripsi" class="form-control bg-light @error('deskripsi') is-invalid @enderror" rows="4">{{ old('deskripsi', $jadwal->deskripsi) }}</textarea>

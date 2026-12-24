@@ -225,6 +225,8 @@
                                     <div class="text-muted mt-1" style="font-size: 11px;">
                                         <i class="far fa-calendar-alt me-1"></i>${escapeHtml(item.tanggal)} &bull; ${escapeHtml(item.jam)}
                                     </div>
+                                    ${item.alat ? `<div class="small text-secondary mt-1"><i class="fas fa-toolbox me-1"></i>${escapeHtml(item.alat)}</div>` : ''}
+                                    ${item.stok_alat_cukup ? '' : '<div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Stok alat kurang</div>'}
                                     ${item.has_conflict
                                         ? '<div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Bentrok dengan jadwal lain</div>'
                                         : '<div class="text-success fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-check-circle me-1"></i>Jadwal kosong</div>'}

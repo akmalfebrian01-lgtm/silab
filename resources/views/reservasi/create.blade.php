@@ -78,6 +78,27 @@
                         @error('keperluan') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                     </div>
 
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">Alat yang Dibutuhkan <span class="fw-normal">(opsional)</span></label>
+                        <div id="alatRows"></div>
+                        <button type="button" id="tambahAlat" class="btn btn-outline-primary btn-sm rounded-pill px-3"><i class="fas fa-plus me-1"></i> Tambah Alat</button>
+                        @foreach(collect($errors->get('alat'))->merge(collect($errors->get('alat.*'))->flatten())->unique() as $pesan)
+                            <div class="text-danger small mt-1">{{ $pesan }}</div>
+                        @endforeach
+                        <template id="alatRowTemplate">
+                            <div class="d-flex gap-2 mb-2" data-alat-row>
+                                <select class="form-select bg-light" data-field="alat_id" required aria-label="Alat">
+                                    <option value="">-- Pilih Alat --</option>
+                                    @foreach($alats as $alat)
+                                        <option value="{{ $alat->id }}">{{ $alat->nama_alat }} (Total: {{ $alat->jumlah }})</option>
+                                    @endforeach
+                                </select>
+                                <input type="number" min="1" value="1" class="form-control bg-light" style="max-width: 90px;" data-field="jumlah" required aria-label="Jumlah">
+                                <button type="button" class="btn btn-outline-danger" data-hapus title="Hapus alat"><i class="fas fa-times"></i></button>
+                            </div>
+                        </template>
+                    </div>
+
                     <div class="d-flex justify-content-end gap-2">
                         <a href="{{ route($routePrefix . '.reservasi.index') }}" class="btn btn-light rounded-pill px-4 shadow-sm border">Batal</a>
                         <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm"><i class="fas fa-paper-plane me-1"></i> Kirim Booking</button>
@@ -142,6 +163,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 box.innerHTML = '<p class="text-muted small mb-0">Gagal memuat jadwal terisi.</p>';
             });
     }
+
+    // Baris alat (opsional), termasuk isian lama kalau validasi gagal
+    const alatRows = document.getElementById('alatRows');
+    const alatTemplate = document.getElementById('alatRowTemplate');
+    let alatIndex = 0;
+
+    function tambahAlat(isi = {}) {
+        const row = alatTemplate.content.cloneNode(true).querySelector('[data-alat-row]');
+        row.querySelectorAll('[data-field]').forEach(el => {
+            el.name = `alat[${alatIndex}][${el.dataset.field}]`;
+            if (isi[el.dataset.field]) el.value = isi[el.dataset.field];
+        });
+        row.querySelector('[data-hapus]').addEventListener('click', () => row.remove());
+        alatRows.appendChild(row);
+        alatIndex++;
+    }
+
+    document.getElementById('tambahAlat').addEventListener('click', () => tambahAlat());
+    Object.values({{ Js::from((array) old('alat', [])) }}).forEach(isi => tambahAlat(isi));
 
     lokasiEl.addEventListener('change', checkSlots);
     tanggalEl.addEventListener('change', checkSlots);

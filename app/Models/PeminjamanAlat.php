@@ -14,6 +14,7 @@ class PeminjamanAlat extends Model
     protected $fillable = [
         'kode_peminjaman',
         'alat_id',
+        'reservasi_lab_id',
         'peminjam_type',
         'siswa_id',
         'guru_id',
@@ -41,6 +42,20 @@ class PeminjamanAlat extends Model
     public function alat()
     {
         return $this->belongsTo(Alat::class, 'alat_id');
+    }
+
+    public function reservasiLab()
+    {
+        return $this->belongsTo(ReservasiLab::class, 'reservasi_lab_id');
+    }
+
+    /**
+     * Pengajuan yang harus ditinjau di menu Peminjaman Alat.
+     * Alat dari booking lab ditinjau bersama booking-nya.
+     */
+    public function scopePerluTinjauan($query)
+    {
+        return $query->where('status', 'menunggu')->whereNull('reservasi_lab_id');
     }
 
     public function siswa()

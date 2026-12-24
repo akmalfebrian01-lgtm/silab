@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Alat;
 use App\Models\Guru;
 use App\Models\JadwalPraktikum;
 use App\Models\PeminjamanAlat;
@@ -11,6 +12,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ReservasiLabController extends Controller
 {
@@ -19,7 +22,7 @@ class ReservasiLabController extends Controller
      */
     public function adminIndex(Request $request)
     {
-        $query = ReservasiLab::with(['guru', 'siswa', 'approver', 'jadwalPraktikum'])
+        $query = ReservasiLab::with(['guru', 'siswa', 'approver', 'jadwalPraktikum', 'peminjamanAlats.alat'])
             ->orderByRaw("FIELD(status, 'menunggu', 'disetujui', 'ditolak', 'dibatalkan')")
             ->latest();
 
@@ -39,6 +42,7 @@ class ReservasiLabController extends Controller
                     false
                 )
                 : null;
+            $item->alat_kurang = $item->status === 'menunggu' ? $item->alatKurang() : [];
             return $item;
         });
 
@@ -58,7 +62,7 @@ class ReservasiLabController extends Controller
      */
     public function adminNotifications()
     {
-        $pending = ReservasiLab::with(['guru', 'siswa'])
+        $pending = ReservasiLab::with(['guru', 'siswa', 'peminjamanAlats.alat'])
             ->where('status', 'menunggu')
             ->latest()
             ->take(5)
@@ -77,6 +81,8 @@ class ReservasiLabController extends Controller
                 'tanggal' => $item->tanggal->translatedFormat('d M Y'),
                 'jam' => Carbon::parse($item->waktu_mulai)->format('H:i') . ' - ' . Carbon::parse($item->waktu_selesai)->format('H:i'),
                 'time_ago' => $item->created_at ? $item->created_at->diffForHumans() : '',
+                'alat' => $item->daftar_alat,
+                'stok_alat_cukup' => !$item->alatKurang(),
                 'has_conflict' => (bool) $item->bentrokJadwal(),
                 'approve_url' => route('reservasi.approve', $item->id),
                 'reject_url' => route('reservasi.reject', $item->id),
@@ -86,9 +92,9 @@ class ReservasiLabController extends Controller
         return response()->json([
             'count' => $totalPending,
             'items' => $items,
-            'pinjam_count' => PeminjamanAlat::where('status', 'menunggu')->count(),
+            'pinjam_count' => PeminjamanAlat::perluTinjauan()->count(),
             'pinjam_items' => PeminjamanAlat::with(['alat', 'siswa', 'guru'])
-                ->where('status', 'menunggu')
+                ->perluTinjauan()
                 ->latest()
                 ->take(5)
                 ->get()
@@ -136,6 +142,13 @@ class ReservasiLabController extends Controller
             return back()->with('error', 'Gagal menyetujui: ' . ReservasiLab::formatConflictMessage($conflict, $reservasi->tanggal->format('Y-m-d')));
         }
 
+        if ($kurang = $reservasi->alatKurang()) {
+            $daftar = $reservasi->peminjamanAlats->whereIn('id', array_keys($kurang))
+                ->map(fn($p) => "{$p->alat->nama_alat} (diminta {$p->jumlah_pinjam}, sisa {$kurang[$p->id]})")
+                ->implode(', ');
+            return back()->with('error', "Gagal menyetujui: stok alat kurang pada jam itu: {$daftar}. Tolak dulu alat tersebut di Peminjaman Alat, atau tolak booking ini.");
+        }
+
         DB::transaction(function () use ($reservasi, $request) {
             $keteranganPemohon = 'Reservasi oleh ' . $reservasi->nama_pemohon . ' (' . ucfirst($reservasi->pemohon_type) . ')';
             $deskripsi = $reservasi->keperluan
@@ -157,6 +170,12 @@ class ReservasiLabController extends Controller
                 'user_id' => Auth::id(),
                 'jadwal_praktikum_id' => $jadwal->id,
                 'catatan_admin' => $request->catatan_admin ?? 'Reservasi disetujui dan telah ditambahkan ke jadwal lab.',
+            ]);
+
+            // Stok baru berkurang saat alat diserahkan, bukan saat booking disetujui
+            $reservasi->peminjamanAlats()->where('status', 'menunggu')->update([
+                'status' => 'disetujui',
+                'user_id' => Auth::id(),
             ]);
 
             ActivityLog::log(
@@ -181,11 +200,14 @@ class ReservasiLabController extends Controller
             return back()->with('error', 'Pengajuan reservasi ini sudah diproses sebelumnya.');
         }
 
-        $reservasi->update([
-            'status' => 'ditolak',
-            'user_id' => Auth::id(),
-            'catatan_admin' => $request->catatan_admin ?: 'Mohon maaf, pengajuan reservasi lab belum dapat disetujui.',
-        ]);
+        DB::transaction(function () use ($reservasi, $request) {
+            $reservasi->update([
+                'status' => 'ditolak',
+                'user_id' => Auth::id(),
+                'catatan_admin' => $request->catatan_admin ?: 'Mohon maaf, pengajuan reservasi lab belum dapat disetujui.',
+            ]);
+            $reservasi->batalkanAlat('Booking lab ditolak: ' . $reservasi->catatan_admin);
+        });
 
         ActivityLog::log(
             'admin',
@@ -205,7 +227,7 @@ class ReservasiLabController extends Controller
         $isGuru = Auth::guard('guru')->check();
         $user = $isGuru ? Auth::guard('guru')->user() : Auth::guard('siswa')->user();
 
-        $reservasis = ReservasiLab::with('jadwalPraktikum')
+        $reservasis = ReservasiLab::with(['jadwalPraktikum', 'peminjamanAlats.alat'])
             ->when($isGuru, fn($q) => $q->where('pemohon_type', 'guru')->where('guru_id', $user->id))
             ->when(!$isGuru, fn($q) => $q->where('pemohon_type', 'siswa')->where('siswa_id', $user->id))
             ->latest()
@@ -224,7 +246,9 @@ class ReservasiLabController extends Controller
         $routePrefix = $isGuru ? 'guru' : 'siswa';
         $labOptions = JadwalPraktikumController::LAB_OPTIONS;
 
-        return view('reservasi.create', compact('routePrefix', 'labOptions'));
+        $alats = Alat::where('kondisi', 'Bagus')->where('jumlah', '>', 0)->orderBy('nama_alat')->get();
+
+        return view('reservasi.create', compact('routePrefix', 'labOptions', 'alats'));
     }
 
     /**
@@ -243,7 +267,15 @@ class ReservasiLabController extends Controller
             'waktu_mulai' => 'required|date_format:H:i',
             'waktu_selesai' => 'required|date_format:H:i|after:waktu_mulai',
             'keperluan' => 'nullable|string|max:1000',
+            'alat' => 'nullable|array|max:10',
+            'alat.*.alat_id' => ['required', 'integer', 'distinct', Rule::exists('alats', 'id')->where('kondisi', 'Bagus')],
+            'alat.*.jumlah' => 'required|integer|min:1',
         ], [
+            'alat.max' => 'Maksimal 10 jenis alat per booking.',
+            'alat.*.alat_id.required' => 'Pilih alat pada setiap baris, atau hapus barisnya.',
+            'alat.*.alat_id.distinct' => 'Alat yang sama dipilih dua kali. Gabungkan jumlahnya di satu baris.',
+            'alat.*.alat_id.exists' => 'Alat yang dipilih tidak tersedia.',
+            'alat.*.jumlah.*' => 'Jumlah alat minimal 1.',
             'tanggal.after_or_equal' => 'Tanggal booking minimal hari ini.',
             'waktu_selesai.after' => 'Waktu selesai harus lebih besar dari waktu mulai.',
         ]);
@@ -273,21 +305,54 @@ class ReservasiLabController extends Controller
                 ->withInput();
         }
 
+        $alatDiminta = $validated['alat'] ?? [];
+        foreach ($alatDiminta as $baris) {
+            $alat = Alat::findOrFail($baris['alat_id']);
+            $sisa = $alat->stokUntukBooking($validated['tanggal'], $validated['waktu_mulai'], $validated['waktu_selesai']);
+
+            if ($sisa < $baris['jumlah']) {
+                return back()
+                    ->withErrors(['alat' => "Stok {$alat->nama_alat} tidak cukup pada jam itu. Tersedia: {$sisa}."])
+                    ->withInput();
+            }
+        }
+
         $kode = 'RSV-' . Carbon::now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
 
-        $reservasi = ReservasiLab::create([
-            'kode_reservasi' => $kode,
-            'pemohon_type' => $isGuru ? 'guru' : 'siswa',
+        $pemohon = [
             'guru_id' => $isGuru ? $user->id : null,
             'siswa_id' => !$isGuru ? $user->id : null,
-            'judul' => $validated['judul'],
-            'lokasi' => $validated['lokasi'],
-            'tanggal' => $validated['tanggal'],
-            'waktu_mulai' => $validated['waktu_mulai'],
-            'waktu_selesai' => $validated['waktu_selesai'],
-            'keperluan' => $validated['keperluan'] ?? null,
-            'status' => 'menunggu',
-        ]);
+        ];
+
+        $reservasi = DB::transaction(function () use ($validated, $kode, $isGuru, $pemohon, $alatDiminta) {
+            $reservasi = ReservasiLab::create($pemohon + [
+                'kode_reservasi' => $kode,
+                'pemohon_type' => $isGuru ? 'guru' : 'siswa',
+                'judul' => $validated['judul'],
+                'lokasi' => $validated['lokasi'],
+                'tanggal' => $validated['tanggal'],
+                'waktu_mulai' => $validated['waktu_mulai'],
+                'waktu_selesai' => $validated['waktu_selesai'],
+                'keperluan' => $validated['keperluan'] ?? null,
+                'status' => 'menunggu',
+            ]);
+
+            foreach ($alatDiminta as $baris) {
+                $reservasi->peminjamanAlats()->create($pemohon + [
+                    'kode_peminjaman' => 'PJ-BOOK-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
+                    'alat_id' => $baris['alat_id'],
+                    'peminjam_type' => $isGuru ? 'guru' : 'siswa',
+                    'jumlah_pinjam' => $baris['jumlah'],
+                    'tgl_pinjam' => $validated['tanggal'],
+                    'tgl_kembali_rencana' => $validated['tanggal'],
+                    'status' => 'menunggu',
+                    'kondisi_pinjam' => 'Bagus',
+                    'keperluan' => "Dipakai untuk booking lab {$kode}",
+                ]);
+            }
+
+            return $reservasi;
+        });
 
         ActivityLog::log(
             $isGuru ? 'guru' : 'siswa',

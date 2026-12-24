@@ -49,6 +49,9 @@
                             @if($item->keperluan)
                                 <small class="text-muted">{{ Str::limit($item->keperluan, 50) }}</small>
                             @endif
+                            @foreach($item->peminjamanAlats as $pinjam)
+                                <div class="small mt-1"><i class="fas fa-toolbox text-secondary me-1"></i>{{ $pinjam->alat->nama_alat ?? '-' }} ({{ $pinjam->jumlah_pinjam }}) {!! $pinjam->status_badge !!}</div>
+                            @endforeach
                         </td>
                         <td class="text-nowrap">
                             <div>{{ $item->tanggal->translatedFormat('d F Y') }}</div>

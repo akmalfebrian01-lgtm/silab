@@ -53,6 +53,48 @@ class ReservasiLab extends Model
         return $this->belongsTo(JadwalPraktikum::class, 'jadwal_praktikum_id');
     }
 
+    public function peminjamanAlats()
+    {
+        return $this->hasMany(PeminjamanAlat::class, 'reservasi_lab_id');
+    }
+
+    /**
+     * Alat yang masih menunggu tapi stoknya tidak cukup pada jam booking ini.
+     *
+     * @return array<int, int> sisa stok, dengan id peminjaman sebagai key
+     */
+    public function alatKurang(): array
+    {
+        return $this->peminjamanAlats
+            ->where('status', 'menunggu')
+            ->mapWithKeys(fn($p) => [$p->id => [
+                'sisa' => $p->alat->stokUntukBooking($this->tanggal->format('Y-m-d'), $this->waktu_mulai, $this->waktu_selesai),
+                'diminta' => $p->jumlah_pinjam,
+            ]])
+            ->filter(fn($stok) => $stok['sisa'] < $stok['diminta'])
+            ->map(fn($stok) => $stok['sisa'])
+            ->all();
+    }
+
+    public function getDaftarAlatAttribute(): string
+    {
+        return $this->peminjamanAlats
+            ->where('status', '!=', 'ditolak')
+            ->map(fn($p) => ($p->alat->nama_alat ?? '-') . ' (' . $p->jumlah_pinjam . ')')
+            ->implode(', ');
+    }
+
+    /**
+     * Batalkan alat yang belum diserahkan. Alat yang sudah dibawa tetap harus dikembalikan.
+     */
+    public function batalkanAlat(string $catatan): void
+    {
+        $this->peminjamanAlats()->whereIn('status', ['menunggu', 'disetujui'])->update([
+            'status' => 'ditolak',
+            'catatan_admin' => $catatan,
+        ]);
+    }
+
     public function getNamaPemohonAttribute(): string
     {
         if ($this->pemohon_type === 'guru' && $this->guru) {

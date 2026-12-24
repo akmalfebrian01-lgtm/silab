@@ -78,6 +78,7 @@
         <div class="btn-group btn-group-sm" role="group">
             <a href="{{ route('peminjaman.index') }}" class="btn {{ !request('status') ? 'btn-primary' : 'btn-outline-secondary' }}">Semua</a>
             <a href="{{ route('peminjaman.index', ['status' => 'menunggu']) }}" class="btn {{ request('status') == 'menunggu' ? 'btn-warning text-dark' : 'btn-outline-secondary' }}">Menunggu</a>
+            <a href="{{ route('peminjaman.index', ['status' => 'disetujui']) }}" class="btn {{ request('status') == 'disetujui' ? 'btn-primary' : 'btn-outline-secondary' }}">Siap Diserahkan</a>
             <a href="{{ route('peminjaman.index', ['status' => 'dipinjam']) }}" class="btn {{ request('status') == 'dipinjam' ? 'btn-info text-dark' : 'btn-outline-secondary' }}">Dipinjam</a>
             <a href="{{ route('peminjaman.index', ['status' => 'terlambat']) }}" class="btn {{ request('status') == 'terlambat' ? 'btn-danger' : 'btn-outline-secondary' }}">Terlambat</a>
             <a href="{{ route('peminjaman.index', ['status' => 'dikembalikan']) }}" class="btn {{ request('status') == 'dikembalikan' ? 'btn-success' : 'btn-outline-secondary' }}">Kembali</a>
@@ -112,6 +113,9 @@
                                 <span class="fw-semibold">{{ $item->nama_peminjam }}</span>
                                 <br>
                                 <span class="badge bg-light text-secondary border small">{{ strtoupper($item->peminjam_type) }}</span>
+                                @if($item->reservasiLab)
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle small"><i class="fas fa-calendar-check me-1"></i>{{ $item->reservasiLab->kode_reservasi }}</span>
+                                @endif
                             </div>
                         </td>
                         <td>
@@ -138,7 +142,22 @@
                                         </a>
                                     </li>
 
-                                    @if($item->status === 'menunggu')
+                                    @if($item->status === 'menunggu' && $item->reservasi_lab_id)
+                                    <li>
+                                        <a class="dropdown-item text-success" href="{{ route('reservasi.index', ['status' => 'menunggu']) }}">
+                                            <i class="fas fa-calendar-check me-2"></i> Tinjau di Pengajuan Booking
+                                        </a>
+                                    </li>
+                                    @elseif($item->status === 'disetujui')
+                                    <li>
+                                        <form action="{{ route('peminjaman.serahkan', $item->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item text-success" onclick="return confirm('Serahkan alat ini sekarang? Stok akan berkurang.')">
+                                                <i class="fas fa-hand-holding me-2"></i> Serahkan Alat
+                                            </button>
+                                        </form>
+                                    </li>
+                                    @elseif($item->status === 'menunggu')
                                     <li>
                                         <form action="{{ route('peminjaman.approve', $item->id) }}" method="POST" class="d-inline">
                                             @csrf
@@ -147,6 +166,8 @@
                                             </button>
                                         </form>
                                     </li>
+                                    @endif
+                                    @if(in_array($item->status, ['menunggu', 'disetujui']))
                                     <li>
                                         <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalReject{{ $item->id }}">
                                             <i class="fas fa-times-circle me-2"></i> Tolak Permohonan
@@ -177,7 +198,7 @@
                             </form>
 
                             <!-- Modal Reject -->
-                            @if($item->status === 'menunggu')
+                            @if(in_array($item->status, ['menunggu', 'disetujui']))
                             <div class="modal fade text-start" id="modalReject{{ $item->id }}" tabindex="-1" aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content rounded-4 border-0 shadow">

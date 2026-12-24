@@ -18,7 +18,7 @@ class PeminjamanAlatController extends Controller
      */
     public function index(Request $request)
     {
-        $query = PeminjamanAlat::with(['alat', 'siswa', 'guru', 'approver'])->latest();
+        $query = PeminjamanAlat::with(['alat', 'siswa', 'guru', 'approver', 'reservasiLab'])->latest();
 
         // Filter by status if requested
         if ($request->filled('status')) {
@@ -119,6 +119,14 @@ class PeminjamanAlatController extends Controller
     {
         $peminjaman = PeminjamanAlat::with('alat')->findOrFail($id);
 
+        if ($peminjaman->status !== 'menunggu') {
+            return back()->with('error', 'Peminjaman ini sudah diproses sebelumnya.');
+        }
+
+        if ($peminjaman->reservasi_lab_id) {
+            return back()->with('error', 'Alat ini bagian dari booking lab. Setujui lewat Pengajuan Booking.');
+        }
+
         if ($peminjaman->alat->stok_tersedia < $peminjaman->jumlah_pinjam) {
             return back()->with('error', 'Stok alat tidak mencukupi untuk menyetujui peminjaman ini.');
         }
@@ -133,6 +141,26 @@ class PeminjamanAlatController extends Controller
     }
 
     /**
+     * Serahkan alat dari booking lab yang sudah disetujui. Stok berkurang mulai dari sini.
+     */
+    public function serahkan($id)
+    {
+        $peminjaman = PeminjamanAlat::with('alat')->findOrFail($id);
+
+        if ($peminjaman->status !== 'disetujui') {
+            return back()->with('error', 'Alat ini tidak dalam status siap diserahkan.');
+        }
+
+        if (!$peminjaman->stokCukup()) {
+            return back()->with('error', "Stok {$peminjaman->alat->nama_alat} saat ini tidak cukup. Tersedia: {$peminjaman->alat->stok_tersedia}.");
+        }
+
+        $peminjaman->update(['status' => 'dipinjam', 'user_id' => Auth::id()]);
+
+        return back()->with('success', "Alat {$peminjaman->alat->nama_alat} sudah diserahkan ke {$peminjaman->nama_peminjam}.");
+    }
+
+    /**
      * Reject borrowing request.
      */
     public function reject(Request $request, $id)
@@ -142,6 +170,11 @@ class PeminjamanAlatController extends Controller
         ]);
 
         $peminjaman = PeminjamanAlat::findOrFail($id);
+
+        if (!in_array($peminjaman->status, ['menunggu', 'disetujui'])) {
+            return back()->with('error', 'Peminjaman ini sudah diproses sebelumnya.');
+        }
+
         $peminjaman->update([
             'status' => 'ditolak',
             'user_id' => Auth::id(),

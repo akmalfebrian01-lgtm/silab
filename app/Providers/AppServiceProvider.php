@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
 
             if (Auth::guard('web')->check() && Schema::hasTable('reservasi_labs')) {
                 $pendingReservasiCount = ReservasiLab::where('status', 'menunggu')->count();
-                $pendingReservasis = ReservasiLab::with(['guru', 'siswa'])
+                $pendingReservasis = ReservasiLab::with(['guru', 'siswa', 'peminjamanAlats.alat'])
                     ->where('status', 'menunggu')
                     ->latest()
                     ->take(5)
@@ -48,9 +48,9 @@ class AppServiceProvider extends ServiceProvider
             }
 
             if (Auth::guard('web')->check()) {
-                $pendingPeminjamanCount = PeminjamanAlat::where('status', 'menunggu')->count();
+                $pendingPeminjamanCount = PeminjamanAlat::perluTinjauan()->count();
                 $pendingPeminjamans = PeminjamanAlat::with(['alat', 'siswa', 'guru'])
-                    ->where('status', 'menunggu')
+                    ->perluTinjauan()
                     ->latest()
                     ->take(5)
                     ->get();

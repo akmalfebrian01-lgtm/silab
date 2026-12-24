@@ -102,6 +102,7 @@ Route::middleware('auth:web')->group(function () {
     // Peminjaman Alat Admin
     Route::resource('peminjaman', PeminjamanAlatController::class);
     Route::post('/peminjaman/{id}/approve', [PeminjamanAlatController::class, 'approve'])->name('peminjaman.approve');
+    Route::post('/peminjaman/{id}/serahkan', [PeminjamanAlatController::class, 'serahkan'])->name('peminjaman.serahkan');
     Route::post('/peminjaman/{id}/reject', [PeminjamanAlatController::class, 'reject'])->name('peminjaman.reject');
     Route::post('/peminjaman/{id}/kembalikan', [PeminjamanAlatController::class, 'kembalikan'])->name('peminjaman.kembalikan');
 

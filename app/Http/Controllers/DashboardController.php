@@ -37,7 +37,7 @@ class DashboardController extends Controller
             'bahan' => Bahan::count(),
             'modul' => ModulPembelajaran::count(),
             'peminjaman_aktif' => PeminjamanAlat::whereIn('status', ['dipinjam', 'terlambat'])->count(),
-            'peminjaman_menunggu' => PeminjamanAlat::where('status', 'menunggu')->count(),
+            'peminjaman_menunggu' => PeminjamanAlat::perluTinjauan()->count(),
             'reservasi_menunggu' => ReservasiLab::where('status', 'menunggu')->count(),
             'kerusakan_menunggu' => \App\Models\LaporanKerusakan::where('status', 'menunggu')->count(),
             'bahan_menipis' => $bahanMenipis->count(),

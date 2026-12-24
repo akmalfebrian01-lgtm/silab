@@ -23,7 +23,7 @@ class XssTest extends TestCase
             $this->assertStringContainsString('${escapeHtml(' . $field . ')}', $html);
         }
 
-        $this->assertDoesNotMatchRegularExpression('/\$\{\s*(s|item|guru|pinjam)\.(?!(has_conflict|stok_cukup)\s*\?)/', $html);
+        $this->assertDoesNotMatchRegularExpression('/\$\{\s*(s|item|guru|pinjam)\.(?!(has_conflict|stok_cukup|stok_alat_cukup|alat)\s*\?)/', $html);
     }
 
     public function test_form_booking_meng_escape_data_slot(): void
@@ -42,6 +42,6 @@ class XssTest extends TestCase
     {
         $html = $this->actingAs(User::factory()->create(), 'web')->get(route('jadwal.create'))->assertOk()->getContent();
 
-        $this->assertDataDiEscape($html, ['s.judul', 'item.pemohon', 'item.judul', 'item.lokasi', 'guru.nama', 'guru.no_induk', 'pinjam.nama', 'pinjam.alat']);
+        $this->assertDataDiEscape($html, ['s.judul', 'item.pemohon', 'item.judul', 'item.lokasi', 'item.alat', 'guru.nama', 'guru.no_induk', 'pinjam.nama', 'pinjam.alat']);
     }
 }

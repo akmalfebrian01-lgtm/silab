@@ -90,6 +90,21 @@
                             @if($item->keperluan)
                                 <small class="text-muted">{{ Str::limit($item->keperluan, 55) }}</small>
                             @endif
+                            @foreach($item->peminjamanAlats as $pinjam)
+                                <div class="small {{ $pinjam->status === 'ditolak' ? 'text-muted text-decoration-line-through' : 'text-dark' }}">
+                                    <i class="fas fa-toolbox text-secondary me-1"></i>{{ $pinjam->alat->nama_alat ?? '-' }} ({{ $pinjam->jumlah_pinjam }})
+                                    @if(isset($item->alat_kurang[$pinjam->id]))
+                                        <span class="text-danger fw-semibold">&mdash; stok kurang, sisa {{ $item->alat_kurang[$pinjam->id] }}</span>
+                                    @elseif($pinjam->status === 'menunggu')
+                                        <span class="text-success">&mdash; stok cukup</span>
+                                    @endif
+                                </div>
+                            @endforeach
+                            @if($item->alat_kurang)
+                                <a href="{{ route('peminjaman.index', ['status' => 'menunggu']) }}" class="small">Tolak alat yang kurang di Peminjaman Alat</a>
+                            @elseif($item->peminjamanAlats->contains('status', 'disetujui'))
+                                <a href="{{ route('peminjaman.index', ['status' => 'disetujui']) }}" class="small">Serahkan alat</a>
+                            @endif
                         </td>
                         <td class="text-nowrap">
                             <div class="fw-medium">{{ $item->tanggal->translatedFormat('d F Y') }}</div>
@@ -117,7 +132,7 @@
                             @if($item->status === 'menunggu')
                                 <form action="{{ route('reservasi.approve', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Setujui booking ini dan masukkan otomatis ke Data Jadwal?')">
                                     @csrf
-                                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" {{ $item->conflict_info ? 'disabled' : '' }}>
+                                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" {{ $item->conflict_info || $item->alat_kurang ? 'disabled' : '' }}>
                                         <i class="fas fa-check me-1"></i> Setujui
                                     </button>
                                 </form>

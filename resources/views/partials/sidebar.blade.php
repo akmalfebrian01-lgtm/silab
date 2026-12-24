@@ -163,12 +163,12 @@
         @php $isJadwalActive = request()->routeIs('jadwal.*', 'reservasi.*'); @endphp
         <li class="{{ $isJadwalActive ? 'active' : '' }}">
             <a href="#jadwalSubmenu" data-bs-toggle="collapse" aria-expanded="{{ $isJadwalActive ? 'true' : 'false' }}" class="dropdown-toggle">
-                <i class="fas fa-calendar-alt"></i> Jadwal &amp; Booking Lab
+                <i class="fas fa-calendar-alt"></i> Jadwal &amp; Booking
                 <span id="sidebarJadwalBadge" class="badge bg-danger rounded-pill ms-1 {{ ($pendingReservasiCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $pendingReservasiCount ?? 0 }}</span>
             </a>
             <ul class="collapse list-unstyled {{ $isJadwalActive ? 'show' : '' }}" id="jadwalSubmenu">
                 <li>
-                    <a href="{{ route('reservasi.index') }}" class="{{ request()->routeIs('reservasi.*') ? 'text-white fw-bold' : '' }}"><i class="fas fa-calendar-check"></i> Pengajuan Booking <span id="sidebarReservasiBadge" class="badge bg-danger rounded-pill ms-1 {{ ($pendingReservasiCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $pendingReservasiCount ?? 0 }}</span></a>
+                    <a href="{{ route('reservasi.index') }}" class="{{ request()->routeIs('reservasi.*') ? 'text-white fw-bold' : '' }}"><i class="fas fa-calendar-check"></i> Pengajuan <span id="sidebarReservasiBadge" class="badge bg-danger rounded-pill ms-1 {{ ($pendingReservasiCount ?? 0) > 0 ? '' : 'd-none' }}">{{ $pendingReservasiCount ?? 0 }}</span></a>
                 </li>
                 <li>
                     <a href="{{ route('jadwal.index') }}" class="{{ request()->routeIs('jadwal.index', 'jadwal.edit') ? 'text-white fw-bold' : '' }}"><i class="fas fa-calendar-week"></i> Data Jadwal</a>
