@@ -75,6 +75,35 @@ class LoginTest extends TestCase
         $this->assertAuthenticated('siswa');
     }
 
+    public function test_login_ditahan_setelah_lima_kali_salah_password(): void
+    {
+        foreach (['rina', 'maya'] as $nama) {
+            User::factory()->create(['email' => "$nama@example.com", 'password' => 'password']);
+        }
+        $masuk = fn(string $akun, string $password) => $this->post('/login', ['login_id' => "$akun@example.com", 'password' => $password]);
+
+        // Login yang berhasil mengulang hitungan dari nol
+        foreach (range(1, 4) as $i) {
+            $masuk('rina', 'salah');
+        }
+        $masuk('rina', 'password')->assertRedirect('/dashboard');
+        $this->post('/logout');
+
+        foreach (range(1, 5) as $i) {
+            $masuk('rina', 'salah')->assertSessionHasErrors(['login_id' => 'Username/NIP/NIS atau Password yang Anda masukkan salah.']);
+        }
+        $masuk('rina', 'password')->assertSessionHasErrors('login_id');
+        $this->assertStringContainsString('Terlalu banyak percobaan login', session('errors')->first('login_id'));
+        $this->assertGuest('web');
+
+        // Akun lain di komputer yang sama tidak ikut tertahan
+        $masuk('maya', 'password')->assertRedirect('/dashboard');
+        $this->post('/logout');
+
+        $this->travel(61)->seconds();
+        $masuk('rina', 'password')->assertRedirect('/dashboard');
+    }
+
     public static function akunIngatSaya(): array
     {
         return ['admin' => ['web', '/dashboard'], 'guru' => ['guru', '/guru/dashboard'], 'siswa' => ['siswa', '/siswa/dashboard']];

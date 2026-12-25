@@ -15,7 +15,7 @@
 </div>
 
 <!-- Quick Lab Filter Badges -->
-<div class="d-flex gap-2 mb-3">
+<div class="d-flex flex-wrap gap-2 mb-3">
     <a href="{{ route('mapel.index') }}" class="btn btn-sm {{ !request('kategori_lab') ? 'btn-primary' : 'btn-outline-secondary' }} rounded-pill px-3">Semua Lab</a>
     <a href="{{ route('mapel.index', ['kategori_lab' => 'Kimia']) }}" class="btn btn-sm {{ request('kategori_lab') == 'Kimia' ? 'btn-warning text-dark' : 'btn-outline-warning' }} rounded-pill px-3"><i class="fas fa-vial me-1"></i> Lab Kimia</a>
     <a href="{{ route('mapel.index', ['kategori_lab' => 'Biologi']) }}" class="btn btn-sm {{ request('kategori_lab') == 'Biologi' ? 'btn-success' : 'btn-outline-success' }} rounded-pill px-3"><i class="fas fa-dna me-1"></i> Lab Biologi</a>

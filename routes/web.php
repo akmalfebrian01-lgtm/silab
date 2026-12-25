@@ -92,9 +92,7 @@ Route::middleware('auth:web,guru')->group(function () {
     Route::resource('bahan', \App\Http\Controllers\BahanController::class);
     Route::resource('modul', ModulPembelajaranController::class);
 
-    // Master Akademik
-    Route::resource('kelas', KelasController::class);
-    Route::resource('mapel', MataPelajaranController::class);
+    // Akademik
     Route::get('/presensi', [PresensiPraktikumController::class, 'index'])->name('presensi.index');
     Route::get('/presensi/create', [PresensiPraktikumController::class, 'create'])->name('presensi.create');
     Route::post('/presensi', [PresensiPraktikumController::class, 'store'])->name('presensi.store');
@@ -129,6 +127,10 @@ Route::middleware('auth:web')->group(function () {
 
     // Kelola Jadwal Praktikum (Admin Only)
     Route::resource('jadwal', JadwalPraktikumController::class)->except('show');
+
+    // Data Kelas & Mata Pelajaran (Admin Only)
+    Route::resource('kelas', KelasController::class);
+    Route::resource('mapel', MataPelajaranController::class);
 
     // Manajemen Akun Admin (Admin Only)
     Route::resource('admin', AdminController::class)->except('show');

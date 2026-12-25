@@ -272,10 +272,18 @@ table.dataTable thead th {
     }
     .topbar {
         padding: 10px 14px;
+        gap: 12px;
+    }
+    /* Judul menyempit lebih dulu supaya lonceng dan foto profil tidak terpotong */
+    .topbar > div:first-child {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    .topbar > div:last-child {
+        flex-shrink: 0;
     }
     .topbar .system-title {
         font-size: 14px;
-        max-width: 56vw;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -289,6 +297,37 @@ table.dataTable thead th {
     }
     #content .container-fluid h2 {
         font-size: 1.25rem;
+    }
+    /* Tombol dan filter di kepala kartu turun ke baris berikutnya kalau tidak muat */
+    #content .card-header .d-flex.gap-2 {
+        flex-wrap: wrap;
+    }
+    #content .card-header .btn-group {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    #content .card-header .btn-group > .btn {
+        flex: 0 1 auto;
+        margin-left: 0;
+        border-radius: 6px;
+    }
+    /* Form presensi: tiap siswa jadi satu blok, semua status langsung terlihat */
+    .tabel-presensi thead,
+    .tabel-presensi .kolom-nomor {
+        display: none;
+    }
+    .tabel-presensi tr {
+        display: block;
+        padding: 10px 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .tabel-presensi td {
+        display: block;
+        padding: 4px 0;
+        border: 0;
+    }
+    .tabel-presensi .pilihan-status {
+        flex-wrap: wrap;
     }
     .stat-card {
         padding: 16px;

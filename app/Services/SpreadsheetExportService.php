@@ -250,9 +250,9 @@ class SpreadsheetExportService
         } else {
             foreach ($jadwals as $item) {
                 $durasi = (int)($item['durasi_menit'] ?? 0);
-                $hadir = (int)($item['siswa_hadir'] ?? 0);
+                $hadir = $item['siswa_hadir'];
                 $totalDurasi += $durasi;
-                $totalHadir += $hadir;
+                $totalHadir += $hadir ?? 0;
 
                 $tglFormatted = self::escapeXml($item['tanggal_formatted'] ?? '');
                 $jamFormatted = self::escapeXml($item['jam_formatted'] ?? '');
@@ -262,6 +262,9 @@ class SpreadsheetExportService
                 $guru = self::escapeXml($item['guru'] ?? '-');
                 $judul = self::escapeXml($item['judul'] ?? '-');
                 $ket = self::escapeXml($item['deskripsi'] ?? '-');
+                $selHadir = $hadir === null
+                    ? "<c r=\"J{$r}\" t=\"inlineStr\" s=\"4\"><is><t>Belum diisi</t></is></c>"
+                    : "<c r=\"J{$r}\" s=\"4\"><v>{$hadir}</v></c>";
 
                 $rows[] = "<row r=\"{$r}\">
                   <c r=\"A{$r}\" s=\"4\"><v>{$no}</v></c>
@@ -273,7 +276,7 @@ class SpreadsheetExportService
                   <c r=\"G{$r}\" t=\"inlineStr\" s=\"4\"><is><t>{$kelas}</t></is></c>
                   <c r=\"H{$r}\" t=\"inlineStr\" s=\"5\"><is><t>{$guru}</t></is></c>
                   <c r=\"I{$r}\" t=\"inlineStr\" s=\"5\"><is><t>{$judul}</t></is></c>
-                  <c r=\"J{$r}\" s=\"4\"><v>{$hadir}</v></c>
+                  {$selHadir}
                   <c r=\"K{$r}\" t=\"inlineStr\" s=\"5\"><is><t>{$ket}</t></is></c>
                 </row>";
                 $no++;
@@ -473,12 +476,12 @@ class SpreadsheetExportService
 
         foreach ($jadwals as $item) {
             $durasi = (int)($item['durasi_menit'] ?? 0);
-            $hadir = (int)($item['siswa_hadir'] ?? 0);
+            $hadir = $item['siswa_hadir'];
             $totalDurasi += $durasi;
-            $totalHadir += $hadir;
+            $totalHadir += $hadir ?? 0;
 
             $output .= sprintf(
-                "\"%d\",\"%s\",\"%s\",\"%d\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%d\",\"%s\"\n",
+                "\"%d\",\"%s\",\"%s\",\"%d\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"\n",
                 $no++,
                 str_replace('"', '""', $item['tanggal_formatted'] ?? ''),
                 str_replace('"', '""', $item['jam_formatted'] ?? ''),
@@ -488,7 +491,7 @@ class SpreadsheetExportService
                 str_replace('"', '""', $item['kelas'] ?? '-'),
                 str_replace('"', '""', $item['guru'] ?? '-'),
                 str_replace('"', '""', $item['judul'] ?? '-'),
-                $hadir,
+                $hadir ?? 'Belum diisi',
                 str_replace('"', '""', $item['deskripsi'] ?? '-')
             );
         }

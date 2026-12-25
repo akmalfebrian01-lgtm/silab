@@ -31,7 +31,7 @@
             @endunless
 
             <div class="table-responsive mb-4">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle tabel-presensi">
                     <thead class="bg-light">
                         <tr>
                             <th width="5%">#</th>
@@ -44,7 +44,7 @@
                     <tbody>
                         @forelse($siswas as $index => $siswa)
                         <tr>
-                            <td>{{ $index + 1 }}</td>
+                            <td class="kolom-nomor">{{ $index + 1 }}</td>
                             <td>{{ $siswa->nis ?? '-' }}</td>
                             <td>
                                 <strong>{{ $siswa->nama }}</strong>
@@ -53,7 +53,7 @@
                             </td>
                             <td>
                                 @php $terpilih = old("presensi.{$siswa->id}.status", $tersimpan->get($siswa->id)?->status ?? $statusAwal); @endphp
-                                <div class="d-flex gap-2">
+                                <div class="d-flex gap-2 pilihan-status">
                                     @foreach(['Hadir' => 'success', 'Izin' => 'info', 'Sakit' => 'warning', 'Alpa' => 'danger'] as $status => $warna)
                                     <div class="form-check">
                                         <input class="form-check-input" type="radio" name="presensi[{{ $siswa->id }}][status]" id="{{ strtolower($status) }}_{{ $siswa->id }}" value="{{ $status }}" @checked($terpilih === $status)>

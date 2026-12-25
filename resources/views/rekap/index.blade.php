@@ -301,9 +301,13 @@
                                 <td class="fw-medium">{{ $item['guru'] }}</td>
                                 <td class="fw-semibold text-primary">{{ $item['judul'] }}</td>
                                 <td class="text-center">
+                                    @if($item['siswa_hadir'] === null)
+                                    <span class="badge bg-light text-muted border px-2 py-1">Belum diisi</span>
+                                    @else
                                     <span class="badge bg-success-subtle text-success fw-bold px-2 py-1">
                                         {{ $item['siswa_hadir'] }} Siswa
                                     </span>
+                                    @endif
                                 </td>
                                 <td class="small text-muted">{{ Str::limit($item['deskripsi'], 40) }}</td>
                             </tr>

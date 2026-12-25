@@ -45,6 +45,7 @@
                 </div>
 
                 <h6 class="fw-bold text-dark mb-3"><i class="fas fa-table text-primary me-2"></i> Rincian Skor Komponen</h6>
+                <div class="table-responsive">
                 <table class="table table-bordered align-middle mb-4">
                     <thead class="bg-light">
                         <tr>
@@ -90,6 +91,7 @@
                         </tr>
                     </tbody>
                 </table>
+                </div>
 
                 <!-- Laporan Praktikum Siswa -->
                 <div class="card border rounded-3 p-3 mb-4 bg-light">

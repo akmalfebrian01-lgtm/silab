@@ -85,17 +85,11 @@ class RekapPemakaianLabController extends Controller
             }
             $totalDurasiMenit += $durasi;
 
-            // Hitung siswa hadir
-            $hadirCount = $j->presensiPraktikums ? $j->presensiPraktikums->where('status', 'Hadir')->count() : 0;
-            if ($hadirCount === 0 && $j->presensiPraktikums && $j->presensiPraktikums->count() > 0) {
-                $hadirCount = $j->presensiPraktikums->count();
-            }
-            // Jika belum ada presensi spesifik, fallback ke perkiraan jumlah siswa kelas atau default
-            if ($hadirCount === 0 && $j->kelas) {
-                $hadirCount = $j->kelas->siswas ? $j->kelas->siswas->count() : 30;
-                if ($hadirCount === 0) $hadirCount = 30;
-            }
-            $totalKehadiran += $hadirCount;
+            // Null berarti presensi belum diisi, berbeda dengan 0 (tidak ada yang hadir)
+            $hadirCount = $j->presensiPraktikums->isEmpty()
+                ? null
+                : $j->presensiPraktikums->where('status', 'Hadir')->count();
+            $totalKehadiran += $hadirCount ?? 0;
 
             $guruNama = $j->guru->nama ?? 'Guru Pengampu';
             $kelasNama = $j->kelas->nama_kelas ?? 'Kelas';
@@ -119,7 +113,7 @@ class RekapPemakaianLabController extends Controller
                 'guru' => $j->guru->nama ?? '-',
                 'judul' => $j->judul,
                 'siswa_hadir' => $hadirCount,
-                'deskripsi' => $j->deskripsi ?? 'Kegiatan praktikum terlaksana dengan baik',
+                'deskripsi' => $j->deskripsi ?: '-',
             ];
         }
 

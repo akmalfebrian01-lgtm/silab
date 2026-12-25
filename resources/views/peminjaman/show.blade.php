@@ -35,6 +35,7 @@
                 </div>
 
                 <h6 class="fw-bold text-dark mb-3"><i class="fas fa-toolbox text-primary me-2"></i> Rincian Barang yang Dipinjam</h6>
+                <div class="table-responsive">
                 <table class="table table-bordered align-middle mb-4">
                     <thead class="bg-light">
                         <tr>
@@ -53,6 +54,7 @@
                         </tr>
                     </tbody>
                 </table>
+                </div>
 
                 <h6 class="fw-bold text-dark mb-3"><i class="fas fa-calendar-alt text-primary me-2"></i> Jadwal Peminjaman & Pengembalian</h6>
                 <div class="row g-3 mb-4">

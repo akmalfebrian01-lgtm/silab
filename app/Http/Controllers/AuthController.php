@@ -5,10 +5,16 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use App\Models\User;
 
 class AuthController extends Controller
 {
+    private const MAKS_GAGAL_LOGIN = 5;
+
+    private const DETIK_TUNGGU_LOGIN = 60;
+
     /**
      * Show the login form.
      */
@@ -27,9 +33,17 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'login_id' => ['required'],
-            'password' => ['required'],
+            'login_id' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
+
+        // Dihitung per akun dan alamat IP, supaya komputer lab yang dipakai bersama tidak ikut terkunci
+        $kunciGagal = 'login:' . Str::lower($request->login_id) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($kunciGagal, self::MAKS_GAGAL_LOGIN)) {
+            return back()->withErrors([
+                'login_id' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($kunciGagal)]),
+            ])->onlyInput('login_id');
+        }
 
         $remember = $request->boolean('remember');
 
@@ -41,6 +55,7 @@ class AuthController extends Controller
         if ($admin) {
             $field = ($admin->email === $login_id) ? 'email' : 'name';
             if (Auth::guard('web')->attempt([$field => $login_id, 'password' => $password], $remember)) {
+                RateLimiter::clear($kunciGagal);
                 $request->session()->regenerate();
                 return redirect()->route('dashboard')->with('success', 'Selamat datang kembali Admin!');
             }
@@ -59,6 +74,7 @@ class AuthController extends Controller
                     ])->onlyInput('login_id');
                 }
             } elseif (Auth::guard('guru')->attempt(['username' => $guru->username, 'password' => $password], $remember)) {
+                RateLimiter::clear($kunciGagal);
                 $request->session()->regenerate();
                 return redirect()->route('guru.dashboard')->with('success', 'Selamat datang kembali ' . $guru->nama . '!');
             }
@@ -70,10 +86,13 @@ class AuthController extends Controller
             ->first();
         if ($siswa) {
             if (Auth::guard('siswa')->attempt(['username' => $siswa->username, 'password' => $password], $remember)) {
+                RateLimiter::clear($kunciGagal);
                 $request->session()->regenerate();
                 return redirect()->route('siswa.dashboard')->with('success', 'Selamat datang kembali ' . $siswa->nama . '!');
             }
         }
+
+        RateLimiter::hit($kunciGagal, self::DETIK_TUNGGU_LOGIN);
 
         return back()->withErrors([
             'login_id' => 'Username/NIP/NIS atau Password yang Anda masukkan salah.',
