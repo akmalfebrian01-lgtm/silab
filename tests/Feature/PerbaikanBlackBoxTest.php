@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ActivityLog;
 use App\Models\Alat;
+use App\Models\Bahan;
 use App\Models\Guru;
 use App\Models\JadwalPraktikum;
 use App\Models\LaporanKerusakan;
@@ -277,5 +278,26 @@ class PerbaikanBlackBoxTest extends TestCase
         $this->actingAs($this->guru, 'guru')->get('/guru/modul/1')->assertNotFound();
         $this->post('/logout');
         $this->actingAs($this->siswa, 'siswa')->get('/siswa/kerusakan/1/edit')->assertNotFound();
+    }
+
+    public function test_hanya_bahan_dalam_30_hari_yang_ditandai_hampir_kadaluarsa(): void
+    {
+        foreach (['2026-12-27' => 'Expired', '2027-01-27' => 'Segera Expired', '2027-01-28' => null, '2028-02-24' => null] as $tanggal => $label) {
+            $badge = (new Bahan(['tgl_kadaluarsa' => $tanggal]))->status_kadaluarsa_badge;
+            $label ? $this->assertStringContainsString("</i> {$label} (", $badge) : $this->assertStringNotContainsString('Expired', $badge);
+        }
+    }
+
+    public function test_pesan_error_booking_tidak_hilang_disela_permintaan_latar_belakang(): void
+    {
+        $this->actingAs($this->siswa, 'siswa')->from(route('siswa.reservasi.create'))->post(route('siswa.reservasi.store'), [
+            'judul' => 'Judul Saya', 'lokasi' => 'Laboratorium Kimia', 'tanggal' => '2026-12-28', 'waktu_mulai' => '06:00', 'waktu_selesai' => '08:00',
+        ])->assertRedirect(route('siswa.reservasi.create'));
+
+        $this->getJson(route('reservasi.cekJadwal', ['lokasi' => 'Laboratorium Kimia', 'tanggal' => '2026-12-28']))->assertOk();
+        $this->getJson(route('notifikasi.index'))->assertOk();
+
+        $this->get(route('siswa.reservasi.create'))->assertSee('Waktu mulai sudah lewat')->assertSee('Judul Saya');
+        $this->get(route('siswa.reservasi.create'))->assertDontSee('Waktu mulai sudah lewat');
     }
 }

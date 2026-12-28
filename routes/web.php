@@ -24,6 +24,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ReservasiLabController;
+use App\Http\Middleware\PertahankanPesan;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -80,8 +81,8 @@ Route::middleware('auth:guru')->group(function () {
 
 // Lonceng Notifikasi Guru & Siswa
 Route::middleware('auth:guru,siswa')->group(function () {
-    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
-    Route::post('/notifikasi/dibaca', [NotifikasiController::class, 'tandaiDibaca'])->name('notifikasi.dibaca');
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index')->middleware(PertahankanPesan::class);
+    Route::post('/notifikasi/dibaca', [NotifikasiController::class, 'tandaiDibaca'])->name('notifikasi.dibaca')->middleware(PertahankanPesan::class);
 });
 
 // Shared Protected Routes (Admin & Guru)
@@ -104,7 +105,7 @@ Route::middleware('auth:web,guru,siswa')->group(function () {
     Route::get('/kalender-lab', [KalenderLabController::class, 'index'])->name('kalender.index');
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
-    Route::get('/reservasi/cek-jadwal', [ReservasiLabController::class, 'checkAvailability'])->name('reservasi.cekJadwal');
+    Route::get('/reservasi/cek-jadwal', [ReservasiLabController::class, 'checkAvailability'])->name('reservasi.cekJadwal')->middleware(PertahankanPesan::class);
 });
 
 // Admin Protected Routes
@@ -146,5 +147,5 @@ Route::middleware('auth:web')->group(function () {
     Route::get('/reservasi', [ReservasiLabController::class, 'adminIndex'])->name('reservasi.index');
     Route::post('/reservasi/{id}/approve', [ReservasiLabController::class, 'approve'])->name('reservasi.approve');
     Route::post('/reservasi/{id}/reject', [ReservasiLabController::class, 'reject'])->name('reservasi.reject');
-    Route::get('/admin/notifikasi-reservasi', [ReservasiLabController::class, 'adminNotifications'])->name('admin.notifikasi.reservasi');
+    Route::get('/admin/notifikasi-reservasi', [ReservasiLabController::class, 'adminNotifications'])->name('admin.notifikasi.reservasi')->middleware(PertahankanPesan::class);
 });

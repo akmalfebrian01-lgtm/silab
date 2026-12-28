@@ -32,7 +32,7 @@ class Bahan extends Model
     {
         if (!$this->tgl_kadaluarsa)
             return false;
-        return !$this->is_kadaluarsa && $this->tgl_kadaluarsa->diffInDays(Carbon::today()) <= 30;
+        return !$this->is_kadaluarsa && $this->tgl_kadaluarsa->lte(Carbon::today()->addDays(30));
     }
 
     public function getStatusStokBadgeAttribute()

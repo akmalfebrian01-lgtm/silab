@@ -107,16 +107,6 @@
                     </button>
                 </div>
 
-                <!-- Info Kredensial Demo Akun -->
-                <div class="card bg-light border-0 rounded-3 mt-4 p-2 small">
-                    <div class="fw-bold text-muted mb-1"><i class="bi bi-info-circle me-1"></i> Akun Login Default:</div>
-                    <div class="row g-1 text-muted" style="font-size: 11px;">
-                        <div class="col-12"><strong>Admin:</strong> <code>test@example.com</code> / <code>password</code></div>
-                        <div class="col-12"><strong>Guru:</strong> <code>guru</code> atau <code>akmalfebrian</code> / <code>password</code></div>
-                        <div class="col-12"><strong>Siswa:</strong> <code>siswa</code> / <code>password</code></div>
-                    </div>
-                </div>
-
                 <div class="text-center mt-3">
                     <span class="text-muted small">Belum punya akun? <a href="{{ route('register') }}" class="text-decoration-none fw-bold">Daftar di sini</a></span>
                 </div>
