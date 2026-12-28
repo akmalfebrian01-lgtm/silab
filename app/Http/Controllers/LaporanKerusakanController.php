@@ -130,6 +130,8 @@ class LaporanKerusakanController extends Controller
 
         $laporan = LaporanKerusakan::with('alat')->findOrFail($id);
 
+        $sudahDihapus = $laporan->status === 'dihapus_inventaris';
+
         $laporan->update([
             'status' => $request->status,
             'tindakan_petugas' => $request->tindakan_petugas,
@@ -137,8 +139,8 @@ class LaporanKerusakanController extends Controller
             'user_id' => Auth::id(),
         ]);
 
-        // If marked as removed from inventory (totally damaged), adjust tool count
-        if ($request->status === 'dihapus_inventaris') {
+        // If marked as removed from inventory (totally damaged), adjust tool count once
+        if ($request->status === 'dihapus_inventaris' && !$sudahDihapus) {
             $alat = $laporan->alat;
             if ($alat && $alat->jumlah > 0) {
                 $alat->decrement('jumlah', 1);

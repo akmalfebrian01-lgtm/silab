@@ -198,6 +198,12 @@ class ReservasiLab extends Model
         return null;
     }
 
+    /** Waktu mulainya sudah lewat, jadi booking tidak bisa lagi disetujui (menolak tetap bisa). */
+    public function sudahLewat(): bool
+    {
+        return $this->tanggal->copy()->setTimeFromTimeString($this->waktu_mulai)->lte(now());
+    }
+
     /**
      * Jadwal resmi yang bentrok dengan booking ini (booking lain yang masih menunggu tidak dihitung).
      */

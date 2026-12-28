@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Alat;
 use App\Models\PeminjamanAlat;
 use Carbon\Carbon;
@@ -62,6 +63,8 @@ class SiswaPeminjamanController extends Controller
             'kondisi_pinjam' => 'Bagus',
             'keperluan' => $request->keperluan,
         ]);
+
+        ActivityLog::log('siswa', $siswa->nama, 'Ajukan Peminjaman Alat', "Mengajukan peminjaman {$kodePeminjaman}: {$alat->nama_alat} ({$request->jumlah_pinjam} unit)", $siswa->id);
 
         return redirect()->route('siswa.peminjaman.index')->with('success', 'Pengajuan peminjaman berhasil dikirim. Menunggu persetujuan laboran/admin.');
     }

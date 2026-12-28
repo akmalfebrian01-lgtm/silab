@@ -28,7 +28,7 @@ class SiswaNilaiController extends Controller
             'rata_rata' => round($nilais->avg('nilai_akhir') ?? 0, 1),
             'kehadiran_persen' => $presensis->count() > 0 
                 ? round(($presensis->where('status', 'Hadir')->count() / $presensis->count()) * 100)
-                : 100,
+                : null,
         ];
 
         return view('siswa.nilai.index', compact('nilais', 'presensis', 'stats'));
@@ -41,6 +41,11 @@ class SiswaNilaiController extends Controller
 
         $request->validate([
             'file_laporan' => 'required|file|mimes:pdf,doc,docx|max:10240', // Max 10MB
+        ], [
+            'file_laporan.required' => 'Pilih file laporan terlebih dahulu.',
+            'file_laporan.mimes' => 'Format file laporan harus PDF, DOC, atau DOCX.',
+            'file_laporan.max' => 'Ukuran file laporan maksimal 10 MB.',
+            'file_laporan.*' => 'File laporan gagal diunggah. Silakan coba lagi.',
         ]);
 
         if ($request->hasFile('file_laporan')) {

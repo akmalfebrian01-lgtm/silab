@@ -14,6 +14,10 @@
     </button>
 </div>
 
+@error('file_laporan')
+    <div class="alert alert-danger"><i class="fas fa-exclamation-circle me-1"></i> Laporan belum terkirim. {{ $message }}</div>
+@enderror
+
 <!-- Stat Cards -->
 <div class="row g-3 mb-4">
     <div class="col-md-4">
@@ -50,7 +54,7 @@
                 </div>
                 <div>
                     <span class="text-muted small fw-medium">Tingkat Kehadiran Lab</span>
-                    <h4 class="mb-0 fw-bold text-info">{{ $stats['kehadiran_persen'] }}%</h4>
+                    <h4 class="mb-0 fw-bold text-info">{{ $stats['kehadiran_persen'] === null ? 'Belum ada data' : $stats['kehadiran_persen'] . '%' }}</h4>
                 </div>
             </div>
         </div>

@@ -49,14 +49,6 @@ class GuruController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(Guru $guru)
-    {
-        return view('guru.show', compact('guru'));
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Guru $guru)

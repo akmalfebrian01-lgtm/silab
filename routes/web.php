@@ -44,7 +44,7 @@ Route::middleware('auth:siswa')->group(function () {
     Route::post('/siswa/peminjaman', [SiswaPeminjamanController::class, 'store'])->name('siswa.peminjaman.store');
     Route::get('/siswa/nilai', [SiswaNilaiController::class, 'index'])->name('siswa.nilai.index');
     Route::post('/siswa/laporan/{id}/upload', [SiswaNilaiController::class, 'uploadLaporan'])->name('siswa.laporan.upload');
-    Route::resource('siswa/kerusakan', LaporanKerusakanController::class)->names('siswa.kerusakan');
+    Route::resource('siswa/kerusakan', LaporanKerusakanController::class)->only(['index', 'create', 'store'])->names('siswa.kerusakan');
     Route::get('/siswa/reservasi', [ReservasiLabController::class, 'userIndex'])->name('siswa.reservasi.index');
     Route::get('/siswa/reservasi/create', [ReservasiLabController::class, 'create'])->name('siswa.reservasi.create');
     Route::post('/siswa/reservasi', [ReservasiLabController::class, 'store'])->name('siswa.reservasi.store');
@@ -55,11 +55,10 @@ Route::middleware('auth:guru')->group(function () {
     Route::get('/guru/dashboard', [GuruDashboardController::class, 'index'])->name('guru.dashboard');
     // Guru hanya melihat jadwal; pemakaian lab diajukan lewat booking
     Route::get('/guru/jadwal', [JadwalPraktikumController::class, 'index'])->name('guru.jadwal.index');
-    Route::resource('guru/modul', ModulPembelajaranController::class)->names([
+    Route::resource('guru/modul', ModulPembelajaranController::class)->except('show')->names([
         'index' => 'guru.modul.index',
         'create' => 'guru.modul.create',
         'store' => 'guru.modul.store',
-        'show' => 'guru.modul.show',
         'edit' => 'guru.modul.edit',
         'update' => 'guru.modul.update',
         'destroy' => 'guru.modul.destroy',
@@ -72,8 +71,8 @@ Route::middleware('auth:guru')->group(function () {
     Route::get('/guru/presensi', [PresensiPraktikumController::class, 'index'])->name('guru.presensi.index');
     Route::get('/guru/presensi/create', [PresensiPraktikumController::class, 'create'])->name('guru.presensi.create');
     Route::post('/guru/presensi', [PresensiPraktikumController::class, 'store'])->name('guru.presensi.store');
-    Route::resource('guru/nilai', NilaiPraktikumController::class)->names('guru.nilai');
-    Route::resource('guru/kerusakan', LaporanKerusakanController::class)->names('guru.kerusakan');
+    Route::resource('guru/nilai', NilaiPraktikumController::class)->except('edit')->names('guru.nilai');
+    Route::resource('guru/kerusakan', LaporanKerusakanController::class)->only(['index', 'create', 'store'])->names('guru.kerusakan');
     Route::get('/guru/reservasi', [ReservasiLabController::class, 'userIndex'])->name('guru.reservasi.index');
     Route::get('/guru/reservasi/create', [ReservasiLabController::class, 'create'])->name('guru.reservasi.create');
     Route::post('/guru/reservasi', [ReservasiLabController::class, 'store'])->name('guru.reservasi.store');
@@ -87,16 +86,16 @@ Route::middleware('auth:guru,siswa')->group(function () {
 
 // Shared Protected Routes (Admin & Guru)
 Route::middleware('auth:web,guru')->group(function () {
-    Route::resource('siswa', \App\Http\Controllers\SiswaController::class);
-    Route::resource('alat', \App\Http\Controllers\AlatController::class);
-    Route::resource('bahan', \App\Http\Controllers\BahanController::class);
-    Route::resource('modul', ModulPembelajaranController::class);
+    Route::resource('siswa', \App\Http\Controllers\SiswaController::class)->except('show');
+    Route::resource('alat', \App\Http\Controllers\AlatController::class)->except('show');
+    Route::resource('bahan', \App\Http\Controllers\BahanController::class)->except('show');
+    Route::resource('modul', ModulPembelajaranController::class)->except('show');
 
     // Akademik
     Route::get('/presensi', [PresensiPraktikumController::class, 'index'])->name('presensi.index');
     Route::get('/presensi/create', [PresensiPraktikumController::class, 'create'])->name('presensi.create');
     Route::post('/presensi', [PresensiPraktikumController::class, 'store'])->name('presensi.store');
-    Route::resource('nilai', NilaiPraktikumController::class);
+    Route::resource('nilai', NilaiPraktikumController::class)->except('edit');
 });
 
 // Admin & Dashboard Routes
@@ -111,14 +110,14 @@ Route::middleware('auth:web,guru,siswa')->group(function () {
 // Admin Protected Routes
 Route::middleware('auth:web')->group(function () {
     // Peminjaman Alat Admin
-    Route::resource('peminjaman', PeminjamanAlatController::class);
+    Route::resource('peminjaman', PeminjamanAlatController::class)->except(['edit', 'update']);
     Route::post('/peminjaman/{id}/approve', [PeminjamanAlatController::class, 'approve'])->name('peminjaman.approve');
     Route::post('/peminjaman/{id}/serahkan', [PeminjamanAlatController::class, 'serahkan'])->name('peminjaman.serahkan');
     Route::post('/peminjaman/{id}/reject', [PeminjamanAlatController::class, 'reject'])->name('peminjaman.reject');
     Route::post('/peminjaman/{id}/kembalikan', [PeminjamanAlatController::class, 'kembalikan'])->name('peminjaman.kembalikan');
 
     // Kerusakan & Perbaikan Alat Admin
-    Route::resource('kerusakan', LaporanKerusakanController::class);
+    Route::resource('kerusakan', LaporanKerusakanController::class)->only(['index', 'create', 'store', 'destroy']);
     Route::post('/kerusakan/{id}/status', [LaporanKerusakanController::class, 'updateStatus'])->name('kerusakan.updateStatus');
     Route::post('/kerusakan/{id}/update-status', [LaporanKerusakanController::class, 'updateStatus'])->name('kerusakan.status');
 
@@ -129,15 +128,15 @@ Route::middleware('auth:web')->group(function () {
     Route::resource('jadwal', JadwalPraktikumController::class)->except('show');
 
     // Data Kelas & Mata Pelajaran (Admin Only)
-    Route::resource('kelas', KelasController::class);
-    Route::resource('mapel', MataPelajaranController::class);
+    Route::resource('kelas', KelasController::class)->except('show');
+    Route::resource('mapel', MataPelajaranController::class)->except('show');
 
     // Manajemen Akun Admin (Admin Only)
     Route::resource('admin', AdminController::class)->except('show');
 
     // Manajemen Data Guru (Admin Only)
     Route::post('/guru/{guru}/approve', [GuruController::class, 'approve'])->name('guru.approve');
-    Route::resource('guru', GuruController::class);
+    Route::resource('guru', GuruController::class)->except('show');
 
     // Rekapitulasi Pemakaian Lab (Spreadsheet Export)
     Route::get('/rekap-pemakaian-lab', [RekapPemakaianLabController::class, 'index'])->name('rekap.index');

@@ -49,14 +49,6 @@ class AlatController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Alat $alat)
@@ -95,6 +87,11 @@ class AlatController extends Controller
      */
     public function destroy(Alat $alat)
     {
+        // Riwayat ikut terhapus bersama alatnya (cascade), jadi alat yang pernah dipakai tidak boleh dihapus
+        if ($alat->peminjamans()->exists() || $alat->laporanKerusakans()->exists()) {
+            return back()->with('error', "Alat '{$alat->nama_alat}' tidak bisa dihapus karena punya riwayat peminjaman atau laporan kerusakan. Kalau sudah tidak dipakai, ubah kondisinya menjadi Rusak.");
+        }
+
         if ($alat->foto && Storage::disk('public')->exists($alat->foto)) {
             Storage::disk('public')->delete($alat->foto);
         }

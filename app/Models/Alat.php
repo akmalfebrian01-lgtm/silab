@@ -17,6 +17,11 @@ class Alat extends Model
         return $this->hasMany(PeminjamanAlat::class, 'alat_id');
     }
 
+    public function laporanKerusakans()
+    {
+        return $this->hasMany(LaporanKerusakan::class, 'alat_id');
+    }
+
     public function getJumlahDipinjamAttribute()
     {
         return $this->peminjamans()

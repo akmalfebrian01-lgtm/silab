@@ -83,6 +83,7 @@ class ReservasiLabController extends Controller
                 'time_ago' => $item->created_at ? $item->created_at->diffForHumans() : '',
                 'alat' => $item->daftar_alat,
                 'stok_alat_cukup' => !$item->alatKurang(),
+                'sudah_lewat' => $item->sudahLewat(),
                 'has_conflict' => (bool) $item->bentrokJadwal(),
                 'approve_url' => route('reservasi.approve', $item->id),
                 'reject_url' => route('reservasi.reject', $item->id),
@@ -126,6 +127,10 @@ class ReservasiLabController extends Controller
 
         if ($reservasi->status !== 'menunggu') {
             return back()->with('error', 'Pengajuan reservasi ini sudah diproses sebelumnya.');
+        }
+
+        if ($reservasi->sudahLewat()) {
+            return back()->with('error', "Gagal menyetujui: waktu booking {$reservasi->kode_reservasi} sudah lewat ({$reservasi->ringkasan}). Booking ini hanya bisa ditolak.");
         }
 
         $conflict = ReservasiLab::findScheduleConflict(

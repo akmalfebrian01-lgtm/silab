@@ -97,7 +97,9 @@
                                     <div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Stok alat kurang</div>
                                 @endif
                             @endif
-                            @if($rsv->bentrokJadwal())
+                            @if($rsv->sudahLewat())
+                                <div class="text-secondary fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-history me-1"></i>Waktu sudah lewat</div>
+                            @elseif($rsv->bentrokJadwal())
                                 <div class="text-danger fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-exclamation-triangle me-1"></i>Bentrok dengan jadwal lain</div>
                             @else
                                 <div class="text-success fw-semibold mt-1" style="font-size: 11px;"><i class="fas fa-check-circle me-1"></i>Jadwal kosong</div>

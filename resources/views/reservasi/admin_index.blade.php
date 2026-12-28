@@ -64,7 +64,7 @@
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover align-middle datatable">
+            <table class="table table-hover align-middle datatable w-100" data-order="[]">
                 <thead class="table-light">
                     <tr>
                         <th>Kode</th>
@@ -114,7 +114,11 @@
                         </td>
                         <td class="text-nowrap">
                             @if($item->status === 'menunggu')
-                                @if($item->conflict_info)
+                                @if($item->sudahLewat())
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                        <i class="fas fa-history me-1"></i> Waktu Sudah Lewat
+                                    </span>
+                                @elseif($item->conflict_info)
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
                                         <i class="fas fa-exclamation-triangle me-1"></i> Bentrok ({{ $item->conflict_info['waktu_mulai'] }}-{{ $item->conflict_info['waktu_selesai'] }})
                                     </span>
@@ -128,15 +132,15 @@
                             @endif
                         </td>
                         <td>{!! $item->status_badge !!}</td>
-                        <td class="text-center text-nowrap">
+                        <td class="text-center">
                             @if($item->status === 'menunggu')
                                 <form action="{{ route('reservasi.approve', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Setujui booking ini dan masukkan otomatis ke Data Jadwal?')">
                                     @csrf
-                                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" {{ $item->conflict_info || $item->alat_kurang ? 'disabled' : '' }}>
+                                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 my-1 shadow-sm text-nowrap" {{ $item->sudahLewat() || $item->conflict_info || $item->alat_kurang ? 'disabled' : '' }}>
                                         <i class="fas fa-check me-1"></i> Setujui
                                     </button>
                                 </form>
-                                <button type="button" class="btn btn-danger btn-sm rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#rejectModal{{ $item->id }}">
+                                <button type="button" class="btn btn-danger btn-sm rounded-pill px-3 my-1 shadow-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#rejectModal{{ $item->id }}">
                                     <i class="fas fa-times me-1"></i> Tolak
                                 </button>
 

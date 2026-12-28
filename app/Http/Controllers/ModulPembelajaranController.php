@@ -38,11 +38,6 @@ class ModulPembelajaranController extends Controller
         return redirect()->route('modul.index')->with('success', 'Modul Pembelajaran berhasil diunggah.');
     }
 
-    public function show(string $id)
-    {
-        //
-    }
-
     public function edit(ModulPembelajaran $modul)
     {
         return view('modul.edit', compact('modul'));

@@ -103,6 +103,7 @@ a[aria-expanded="true"] {
 /* Topbar Styles */
 #content {
     width: 100%;
+    min-width: 0; /* tabel lebar digulir di dalam kartunya, bukan melebarkan halaman */
     min-height: 100vh;
     transition: all 0.3s;
 }
@@ -217,6 +218,7 @@ div.dataTables_wrapper div.dataTables_length select {
     border-radius: 5px;
     border: 1px solid #ddd;
     padding: 5px;
+    padding-right: 2rem; /* angka tidak tertimpa panah */
 }
 table.dataTable {
     border-collapse: collapse !important;

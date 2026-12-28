@@ -23,7 +23,7 @@ class XssTest extends TestCase
             $this->assertStringContainsString('${escapeHtml(' . $field . ')}', $html);
         }
 
-        $this->assertDoesNotMatchRegularExpression('/\$\{\s*(s|item|guru|pinjam)\.(?!(has_conflict|stok_cukup|stok_alat_cukup|alat)\s*\?)/', $html);
+        $this->assertDoesNotMatchRegularExpression('/\$\{\s*(s|item|guru|pinjam)\.(?!(has_conflict|sudah_lewat|stok_cukup|stok_alat_cukup|alat)\s*\?)/', $html);
     }
 
     public function test_form_booking_meng_escape_data_slot(): void

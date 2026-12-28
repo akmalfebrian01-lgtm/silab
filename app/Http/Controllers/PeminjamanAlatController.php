@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Alat;
 use App\Models\Guru;
 use App\Models\PeminjamanAlat;
@@ -85,7 +86,7 @@ class PeminjamanAlatController extends Controller
         $random = strtoupper(substr(uniqid(), -4));
         $kodePeminjaman = 'PJ-' . $datePrefix . '-' . $random;
 
-        PeminjamanAlat::create([
+        $peminjaman = PeminjamanAlat::create([
             'kode_peminjaman' => $kodePeminjaman,
             'alat_id' => $request->alat_id,
             'peminjam_type' => $request->peminjam_type,
@@ -101,6 +102,8 @@ class PeminjamanAlatController extends Controller
             'keperluan' => $request->keperluan,
             'catatan_admin' => $request->catatan_admin,
         ]);
+
+        $this->catatLog('Catat Peminjaman Alat', 'Mencatat', $peminjaman);
 
         return redirect()->route('peminjaman.index')->with('success', 'Peminjaman alat berhasil dicatat.');
     }
@@ -141,6 +144,8 @@ class PeminjamanAlatController extends Controller
 
         $peminjaman->beritahuPeminjam('disetujui', 'Peminjaman alat disetujui', 'Kembalikan paling lambat ' . $peminjaman->tgl_kembali_rencana->translatedFormat('d M Y') . '.');
 
+        $this->catatLog('Setujui Peminjaman Alat', 'Menyetujui', $peminjaman);
+
         return back()->with('success', 'Permohonan peminjaman berhasil disetujui & alat diserahkan.');
     }
 
@@ -160,6 +165,8 @@ class PeminjamanAlatController extends Controller
         }
 
         $peminjaman->update(['status' => 'dipinjam', 'user_id' => Auth::id()]);
+
+        $this->catatLog('Serahkan Alat', 'Menyerahkan alat untuk', $peminjaman);
 
         return back()->with('success', "Alat {$peminjaman->alat->nama_alat} sudah diserahkan ke {$peminjaman->nama_peminjam}.");
     }
@@ -187,6 +194,8 @@ class PeminjamanAlatController extends Controller
 
         $peminjaman->beritahuPeminjam('ditolak', 'Peminjaman alat ditolak', 'Alasan: ' . $request->catatan_admin);
 
+        $this->catatLog('Tolak Peminjaman Alat', 'Menolak', $peminjaman);
+
         return back()->with('success', 'Permohonan peminjaman telah ditolak.');
     }
 
@@ -201,9 +210,14 @@ class PeminjamanAlatController extends Controller
             'catatan_admin' => 'nullable|string|max:500',
         ]);
 
-        $peminjaman = PeminjamanAlat::with('alat')->findOrFail($id);
+        $peminjaman = DB::transaction(function () use ($id, $request) {
+            // Baris dikunci supaya klik dua kali tidak mengurangi stok dua kali
+            $peminjaman = PeminjamanAlat::with('alat')->lockForUpdate()->findOrFail($id);
 
-        DB::transaction(function () use ($peminjaman, $request) {
+            if (!in_array($peminjaman->status, ['dipinjam', 'terlambat'])) {
+                return null;
+            }
+
             $peminjaman->update([
                 'status' => 'dikembalikan',
                 'tgl_kembali_aktual' => Carbon::now(),
@@ -220,7 +234,15 @@ class PeminjamanAlatController extends Controller
                     $alat->decrement('jumlah', $peminjaman->jumlah_pinjam);
                 }
             }
+
+            return $peminjaman;
         });
+
+        if (!$peminjaman) {
+            return back()->with('error', 'Alat ini tidak sedang dipinjam, jadi pengembaliannya tidak bisa diproses.');
+        }
+
+        $this->catatLog('Pengembalian Alat', "Menerima pengembalian (kondisi {$request->kondisi_kembali})", $peminjaman);
 
         return back()->with('success', 'Pengembalian alat berhasil diproses.');
     }
@@ -234,5 +256,18 @@ class PeminjamanAlatController extends Controller
         $peminjaman->delete();
 
         return redirect()->route('peminjaman.index')->with('success', 'Data peminjaman berhasil dihapus.');
+    }
+
+    private function catatLog(string $aksi, string $kata, PeminjamanAlat $peminjaman): void
+    {
+        $namaAlat = $peminjaman->alat->nama_alat ?? '-';
+
+        ActivityLog::log(
+            'admin',
+            Auth::user()->name ?? 'Admin',
+            $aksi,
+            "{$kata} peminjaman {$peminjaman->kode_peminjaman}: {$namaAlat} ({$peminjaman->jumlah_pinjam} unit) oleh {$peminjaman->nama_peminjam}",
+            Auth::id()
+        );
     }
 }
